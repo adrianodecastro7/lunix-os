@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Sobre o Lunix OS
+Exec=xdg-open /usr/share/lunix/sobre.html
+Icon=help-about
+Categories=System;
+Terminal=false
