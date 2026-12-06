@@ -1,0 +1,18 @@
+[General]
+Name=Lunix Light
+ColorScheme=LunixLight
+[Colors:Window]
+BackgroundNormal=245,245,245
+ForegroundNormal=25,29,36
+[Colors:View]
+BackgroundNormal=255,255,255
+ForegroundNormal=25,29,36
+[Colors:Button]
+BackgroundNormal=232,234,238
+ForegroundNormal=25,29,36
+[Colors:Selection]
+BackgroundNormal=189,137,90
+ForegroundNormal=20,22,26
+[Colors:Tooltip]
+BackgroundNormal=52,60,72
+ForegroundNormal=245,245,245
