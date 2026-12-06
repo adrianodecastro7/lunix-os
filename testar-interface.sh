@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 if [[ $EUID == 0 ]]; then echo 'Execute como usuário da sessão gráfica, sem sudo.'; exit 1; fi
-if ! grep -qw boot=casper /proc/cmdline; then echo 'Teste restrito à sessão Live USB. Não altera perfis instalados.'; exit 1; fi
+if ! grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then echo 'Teste restrito à sessão Live USB. Não altera perfis instalados.'; exit 1; fi
 log="$HOME/lunix-alpha4-diagnostico.txt"
 exec > >(tee "$log") 2>&1
 echo 'Lunix Alpha 4 — diagnóstico'
