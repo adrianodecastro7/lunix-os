@@ -45,11 +45,16 @@ sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
 if [[ -f "$work/media/casper/filesystem.size" ]]; then args+=(-map "$work/filesystem.size" /casper/filesystem.size); fi
+if [[ -f "$work/media/boot/grub/grub.cfg" ]]; then
+  python3 recursos/personalizar-grub.py "$work/media/boot/grub/grub.cfg" "$work/grub.cfg"
+  args+=(-map "$work/grub.cfg" /boot/grub/grub.cfg)
+fi
 if [[ -f "$work/media/md5sum.txt" ]]; then
 python3 - "$work" "$rel" <<'PY'
 import sys,pathlib,hashlib
 w=pathlib.Path(sys.argv[1]); rel=sys.argv[2]
 repl={rel:w/'new.squashfs'}
+if (w/'grub.cfg').exists(): repl['boot/grub/grub.cfg']=w/'grub.cfg'
 if (w/'media/casper/filesystem.size').exists(): repl['casper/filesystem.size']=w/'filesystem.size'
 with (w/'md5sum.txt').open('w') as out:
  for line in (w/'media/md5sum.txt').read_text().splitlines():
