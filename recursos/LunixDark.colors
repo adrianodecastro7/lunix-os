@@ -1,0 +1,26 @@
+[General]
+Name=Lunix Dark
+ColorScheme=LunixDark
+[Colors:Window]
+BackgroundNormal=25,29,36
+ForegroundNormal=245,245,245
+[Colors:View]
+BackgroundNormal=32,36,44
+ForegroundNormal=245,245,245
+[Colors:Button]
+BackgroundNormal=52,60,72
+ForegroundNormal=245,245,245
+[Colors:Selection]
+BackgroundNormal=189,137,90
+ForegroundNormal=20,22,26
+[Colors:Tooltip]
+BackgroundNormal=52,60,72
+ForegroundNormal=245,245,245
+[Colors:Complementary]
+BackgroundNormal=25,29,36
+ForegroundNormal=245,245,245
+[WM]
+activeBackground=25,29,36
+activeForeground=245,245,245
+inactiveBackground=52,60,72
+inactiveForeground=191,197,207
