@@ -1,3 +1,3 @@
-# Inicialização e login
-O SDDM Breeze utiliza o wallpaper Lunix. Testar com sddm-greeter --test-mode --theme /usr/share/sddm/themes/breeze.
-O Plymouth original permanece nesta versão para preservar o initramfs e a compatibilidade do Live USB. A personalização do splash será avaliada após validar a inicialização física.
+# Inicialização e login — Alpha 4
+O tema SDDM lunix é uma cópia personalizada do Breeze com wallpaper oficial; Breeze permanece disponível. Teste: sddm-greeter --test-mode --theme /usr/share/sddm/themes/lunix.
+O tema Plymouth lunix é experimental e está disponível em /usr/share/plymouth/themes/lunix. Não é selecionado automaticamente e o initramfs Live permanece original. A animação, os pedidos de senha e as mensagens de recuperação precisam ser validados antes de ativar o tema.
