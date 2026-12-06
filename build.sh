@@ -42,6 +42,10 @@ sudo install -Dm644 recursos/lunix-launchpad.desktop "$r/usr/share/applications/
 sudo bash recursos/identidade.sh "$r"
 sudo bash recursos/portugues-br.sh "$r"
 sudo chroot "$r" /usr/bin/python3 -c "from PyQt5 import QtWidgets; from gi.repository import Gio"
+sudo chroot "$r" env QT_QPA_PLATFORM=offscreen /usr/bin/python3 -c "from PyQt5.QtWidgets import QApplication; a=QApplication([]); print('Qt OK')"
+sudo test -s "$r/usr/share/lunix/wallpaper.jpg"
+sudo test -s "$r/usr/share/lunix/luna.png"
+sudo test -x "$r/usr/local/bin/lunix-launchpad"
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
