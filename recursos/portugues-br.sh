@@ -21,7 +21,7 @@ cp -L /etc/resolv.conf "$r/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"
 chmod 755 "$r/usr/sbin/policy-rc.d"
 chroot "$r" apt-get update
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
 printf 'LANG=pt_BR.UTF-8\nLANGUAGE=pt_BR:pt\n' > "$r/etc/default/locale"
