@@ -51,7 +51,7 @@ class Launcher(QWidget):
         nxt=QPushButton("Próxima ›");nxt.clicked.connect(lambda:self.move(1));h.addWidget(nxt)
         close=QPushButton("Fechar");close.clicked.connect(self.close);h.addWidget(close);h.addStretch();v.addLayout(h)
         self.search.textChanged.connect(self.changed)
-        self.grid.itemActivated.connect(self.launch)
+        
         self.grid.itemClicked.connect(self.launch)
         self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self.context)
@@ -83,6 +83,8 @@ class Launcher(QWidget):
             item=QListWidgetItem(q,a.get_display_name());item.setData(Qt.UserRole,i);self.grid.addItem(item)
         self.back.setVisible(self.folder is not None)
         self.counter.setText(f"{self.page+1} / {max(1,(len(ids)+self.perpage-1)//self.perpage)}")
+    def keyboard_launch(self,item):
+        if self.grid.hasFocus():self.launch(item)
     def save(self):
         self.state.parent.mkdir(parents=True,exist_ok=True)
         tmp=self.state.with_suffix(".tmp")
@@ -135,7 +137,10 @@ class Launcher(QWidget):
             print(e,file=sys.stderr)
         finally:self.setProperty("launching",False)
     def keyPressEvent(self,e):
-        if e.key()==Qt.Key_Escape:self.close()
+        if e.key()==Qt.Key_Escape:
+            if self.folder is not None:self.go_back()
+            else:self.close()
+        elif e.key() in (Qt.Key_Return,Qt.Key_Enter) and self.grid.currentItem():self.launch(self.grid.currentItem())
         else:super().keyPressEvent(e)
 
 app=QApplication(sys.argv)
