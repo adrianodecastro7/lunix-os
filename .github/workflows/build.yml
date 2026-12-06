@@ -1,4 +1,4 @@
-name: Construir Lunix Alpha 4
+name: Construir Lunix Alpha 5
 on:
   workflow_dispatch:
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - name: Disponibilizar partes
         uses: actions/upload-artifact@v4
         with:
-          name: Lunix-Alpha4
+          name: Lunix-Alpha5
           path: dist/
           compression-level: 0
           retention-days: 7
