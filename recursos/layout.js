@@ -13,7 +13,7 @@ try {
     top.height = 34;
     var menu = add(top, "org.kde.plasma.kickoff");
     menu.currentConfigGroup = ["General"];
-    menu.writeConfig("icon", "lunix");
+    menu.writeConfig("icon", "start-here");
     add(top, "org.kde.plasma.appmenu");
     add(top, "org.kde.plasma.panelspacer");
     add(top, "org.kde.plasma.systemtray");
@@ -25,10 +25,12 @@ try {
     dock.alignment = "center";
     dock.minimumLength = 380;
     dock.maximumLength = 700;
+    if (typeof dock.floating !== "undefined") dock.floating = true;
     var launch = add(dock, "org.kde.plasma.kickerdash");
     launch.currentConfigGroup = ["General"];
     launch.writeConfig("customButtonImage", "/usr/share/lunix/luna.png");
     launch.writeConfig("useCustomButtonImage", true);
+    launch.writeConfig("icon", "/usr/share/lunix/luna.png");
     var tasks = add(dock, "org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
     tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop,applications:lunix-apps.desktop");
