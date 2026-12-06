@@ -14,7 +14,7 @@ if [[ -f /usr/share/lunix/wallpaper.jpg ]]; then
   plasma-apply-wallpaperimage /usr/share/lunix/wallpaper.jpg
 fi
 # Only in live session: never replace panels of an existing installed user.
-if grep -qw 'boot=casper' /proc/cmdline; then
+if grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then
   qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /usr/share/lunix/layout.js)"
 fi
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
