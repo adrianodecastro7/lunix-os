@@ -26,14 +26,9 @@ try {
     dock.minimumLength = 380;
     dock.maximumLength = 700;
     if (typeof dock.floating !== "undefined") dock.floating = true;
-    var launch = add(dock, "org.kde.plasma.kickerdash");
-    launch.currentConfigGroup = ["General"];
-    launch.writeConfig("customButtonImage", "/usr/share/lunix/luna.png");
-    launch.writeConfig("useCustomButtonImage", true);
-    launch.writeConfig("icon", "/usr/share/lunix/luna.png");
     var tasks = add(dock, "org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop,applications:lunix-apps.desktop");
+    tasks.writeConfig("launchers", "applications:lunix-launchpad.desktop,applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop,applications:lunix-apps.desktop");
     add(dock, "org.kde.plasma.trash");
     for (var i=0;i<old.length;i++) old[i].remove();
     print("LUNIX_LAYOUT_OK");
