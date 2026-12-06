@@ -1,4 +1,4 @@
-name: Construir Lunix Alpha 3
+name: Construir Lunix Alpha 4
 on:
   workflow_dispatch:
 permissions:
@@ -17,13 +17,15 @@ jobs:
           df -h
           bash -n build.sh
           bash -n primeira-sessao.sh
+          bash -n recursos/identidade.sh
+          bash -n testar-interface.sh
           bash -n recursos/lunix-apps.sh
       - name: Construir ISO
         run: bash build.sh
       - name: Disponibilizar partes
         uses: actions/upload-artifact@v4
         with:
-          name: Lunix-Alpha3
+          name: Lunix-Alpha4
           path: dist/
           compression-level: 0
           retention-days: 7
