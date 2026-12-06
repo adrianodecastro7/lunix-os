@@ -1,24 +1,42 @@
-// Plasma 5 desktop scripting API. Apply only to fresh profiles.
-var ps = panels();
-for (var i=0;i<ps.length;i++) ps[i].remove();
-var top = new Panel;
-top.location = "top";
-top.height = 36;
-top.addWidget("org.kde.plasma.kickerdash");
-top.addWidget("org.kde.plasma.appmenu");
-top.addWidget("org.kde.plasma.panelspacer");
-top.addWidget("org.kde.plasma.systemtray");
-top.addWidget("org.kde.plasma.digitalclock");
-var dock = new Panel;
-dock.location = "bottom";
-dock.height = 68;
-dock.alignment = "center";
-dock.length = 680;
-var launch = dock.addWidget("org.kde.plasma.kickerdash");
-launch.currentConfigGroup = ["General"];
-launch.writeConfig("customButtonImage", "/usr/share/lunix/luna.png");
-launch.writeConfig("useCustomButtonImage", true);
-var tasks = dock.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop");
-dock.addWidget("org.kde.plasma.trash");
+// Plasma 5.27: create and validate replacement panels before removing originals.
+var old = panels();
+var created = [];
+function add(p, name) {
+    var w = p.addWidget(name);
+    if (!w || !w.id) throw new Error("Widget unavailable: " + name);
+    return w;
+}
+try {
+    var top = new Panel;
+    created.push(top);
+    top.location = "top";
+    top.height = 34;
+    var menu = add(top, "org.kde.plasma.kickoff");
+    menu.currentConfigGroup = ["General"];
+    menu.writeConfig("icon", "lunix");
+    add(top, "org.kde.plasma.appmenu");
+    add(top, "org.kde.plasma.panelspacer");
+    add(top, "org.kde.plasma.systemtray");
+    add(top, "org.kde.plasma.digitalclock");
+    var dock = new Panel;
+    created.push(dock);
+    dock.location = "bottom";
+    dock.height = 64;
+    dock.alignment = "center";
+    dock.minimumLength = 380;
+    dock.maximumLength = 700;
+    var launch = add(dock, "org.kde.plasma.kickerdash");
+    launch.currentConfigGroup = ["General"];
+    launch.writeConfig("customButtonImage", "/usr/share/lunix/luna.png");
+    launch.writeConfig("useCustomButtonImage", true);
+    var tasks = add(dock, "org.kde.plasma.icontasks");
+    tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop,applications:lunix-apps.desktop");
+    add(dock, "org.kde.plasma.trash");
+    for (var i=0;i<old.length;i++) old[i].remove();
+    print("LUNIX_LAYOUT_OK");
+} catch(e) {
+    for(var j=0;j<created.length;j++) created[j].remove();
+    print("LUNIX_LAYOUT_ERROR: "+e);
+    throw e;
+}
