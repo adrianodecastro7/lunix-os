@@ -1,0 +1,21 @@
+// Plasma 5 desktop scripting API. Apply only to fresh profiles.
+var ps = panels();
+for (var i=0;i<ps.length;i++) ps[i].remove();
+var top = new Panel;
+top.location = "top";
+top.height = 36;
+top.addWidget("org.kde.plasma.kickerdash");
+top.addWidget("org.kde.plasma.appmenu");
+top.addWidget("org.kde.plasma.panelspacer");
+top.addWidget("org.kde.plasma.systemtray");
+top.addWidget("org.kde.plasma.digitalclock");
+var dock = new Panel;
+dock.location = "bottom";
+dock.height = 68;
+dock.alignment = "center";
+dock.length = 680;
+dock.addWidget("org.kde.plasma.kickerdash");
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:firefox.desktop,applications:systemsettings.desktop");
+dock.addWidget("org.kde.plasma.trash");
