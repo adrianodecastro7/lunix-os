@@ -3,6 +3,6 @@ Type=Application
 Name=Launchpad Lunix
 Comment=Todos os aplicativos
 Exec=/usr/local/bin/lunix-launchpad
-Icon=lunix
+Icon=/usr/share/lunix/luna.png
 Terminal=false
 Categories=Utility;
