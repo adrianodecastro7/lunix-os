@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Launchpad Lunix
+Comment=Todos os aplicativos
+Exec=/usr/local/bin/lunix-launchpad
+Icon=lunix
+Terminal=false
+Categories=Utility;
