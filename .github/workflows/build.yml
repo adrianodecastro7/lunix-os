@@ -1,0 +1,27 @@
+name: Construir Lunix Alpha 1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar ambiente
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools
+          df -h
+          bash -n build.sh primeira-sessao.sh
+      - name: Construir ISO
+        run: bash build.sh
+      - name: Disponibilizar partes
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunix-Alpha1
+          path: dist/
+          compression-level: 0
+          retention-days: 7
