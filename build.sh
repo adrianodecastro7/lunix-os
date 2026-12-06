@@ -33,6 +33,11 @@ sudo install -Dm644 recursos/luna.png "$r/usr/share/pixmaps/lunix.png"
 sudo install -Dm755 recursos/lunix-apps.sh "$r/usr/local/bin/lunix-apps"
 sudo install -Dm644 recursos/lunix-apps.desktop "$r/usr/share/applications/lunix-apps.desktop"
 sudo install -Dm644 recursos/ALPHA3.md "$r/usr/share/lunix/ALPHA3.md"
+if [[ -d "$r/usr/share/sddm/themes/breeze" ]]; then
+  sudo install -Dm644 recursos/sddm-theme.conf.user "$r/usr/share/sddm/themes/breeze/theme.conf.user"
+  sudo install -Dm644 recursos/lunix-sddm.conf "$r/etc/sddm.conf.d/90-lunix.conf"
+fi
+sudo install -Dm644 recursos/INICIALIZACAO.md "$r/usr/share/lunix/INICIALIZACAO.md"
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
