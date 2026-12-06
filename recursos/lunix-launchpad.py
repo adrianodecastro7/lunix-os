@@ -3,7 +3,8 @@
 import sys, os, json
 from pathlib import Path
 from PyQt5.QtCore import Qt, QSize
-from PyQt5.QtGui import QIcon, QPixmap
+from PyQt5.QtGui import QIcon, QPixmap, QPainter, QColor
+from PyQt5.QtWidgets import QStyle
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QAbstractItemView, QInputDialog, QMenu)
 from gi.repository import Gio
@@ -12,8 +13,14 @@ class Launcher(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Launchpad Lunix")
+        QIcon.setThemeName("breeze-dark")
+        self.wallpaper=QPixmap("/usr/share/lunix/wallpaper.jpg")
+        self.bg=QPixmap()
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
-        self.setStyleSheet("""QWidget {background:#191d24;color:#fff;font-size:16px}
+        self.setStyleSheet("""QWidget {color:#fff;font-size:15px}
+        QLabel {background:transparent}
+        QMenu {background:#252b34}
+        QListWidget::item {padding:4px}
         QLineEdit {background:#333943;border:1px solid #777;border-radius:12px;padding:10px}
         QListWidget {background:transparent;border:none;outline:none}
         QListWidget::item:selected {background:#555e6c;border-radius:12px}
@@ -28,28 +35,41 @@ class Launcher(QWidget):
             if not isinstance(self.folders,dict): self.folders={}
         except (OSError,ValueError,AttributeError): self.order=[];self.folders={}
         self.folder=None
-        self.apps={a.get_id():a for a in Gio.AppInfo.get_all() if a.get_id() and a.should_show()}
+        self.apps={a.get_id():a for a in Gio.AppInfo.get_all() if a.get_id() and a.should_show() and a.get_id()!="lunix-launchpad.desktop"}
+        installers=[i for i,a in self.apps.items() if "lunix os 1.0" in a.get_display_name().casefold() and ("instalar" in a.get_display_name().casefold() or "install" in a.get_display_name().casefold())]
+        if len(installers)>1:
+            keep=next((i for i in installers if self.apps[i].get_display_name().startswith("Instalar")),installers[0])
+            for i in installers:
+                if i!=keep:self.apps.pop(i,None)
         self.ids=[i for i in self.order if i in self.apps]
         self.ids=list(dict.fromkeys(self.ids))
         self.ids+=sorted(set(self.apps)-set(self.ids),key=lambda i:self.apps[i].get_display_name().casefold())
         self.folders={k:[i for i in v if i in self.apps] for k,v in self.folders.items() if isinstance(k,str) and isinstance(v,list)}
+        if not self.state.exists():
+            preferred=("brave","chrome","fdm","mailcraft","whatsapp","remotedesktop","openoffice","pdfcraft","okular","photocraft","tracedraw","gwenview","vlc","mp3tag","elisa","dolphin","filee","localsend","ark","kate","kcalc","spectacle","timeshift","discover","konsole","plasma-systemmonitor","exifcleaner","lunix-apps","lunix-catalogo","lunix-about","firefox")
+            extras=[i for i in self.ids if not any(p in i.casefold() for p in preferred)]
+            if extras:self.folders["Sistema"]=extras
         self.page=0
         self.perpage=24
         v=QVBoxLayout(self);v.setContentsMargins(48,30,48,30)
-        title=QLabel("Aplicativos");title.setAlignment(Qt.AlignCenter);title.setStyleSheet("font-size:28px;font-weight:600")
-        v.addWidget(title)
-        self.search=QLineEdit();self.search.setPlaceholderText("Pesquisar aplicativos");self.search.setMaximumWidth(440)
+        v.addStretch(1)
+        self.search=QLineEdit();self.search.setPlaceholderText("Pesquisar aplicativos");self.search.setFixedWidth(400)
         v.addWidget(self.search,0,Qt.AlignHCenter)
         self.grid=QListWidget();self.grid.setViewMode(QListWidget.IconMode);self.grid.setFlow(QListWidget.LeftToRight)
         self.grid.setWrapping(True);self.grid.setResizeMode(QListWidget.Adjust);self.grid.setMovement(QListWidget.Static)
-        self.grid.setIconSize(QSize(64,64));self.grid.setGridSize(QSize(142,116));self.grid.setWordWrap(True)
+        self.grid.setIconSize(QSize(64,64));self.grid.setGridSize(QSize(132,116))
+        self.grid.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.grid.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.grid.setFixedWidth(1060);self.grid.setWordWrap(True)
         self.grid.setSelectionMode(QAbstractItemView.SingleSelection)
-        v.addWidget(self.grid,1)
+        self.grid.setFixedHeight(360)
+        v.addWidget(self.grid,0,Qt.AlignHCenter)
+        v.addStretch(1)
         h=QHBoxLayout();h.addStretch()
         prev=QPushButton("‹ Anterior");prev.clicked.connect(lambda:self.move(-1));h.addWidget(prev)
         self.counter=QLabel();h.addWidget(self.counter)
         nxt=QPushButton("Próxima ›");nxt.clicked.connect(lambda:self.move(1));h.addWidget(nxt)
-        close=QPushButton("Fechar");close.clicked.connect(self.close);h.addWidget(close);h.addStretch();v.addLayout(h)
+        h.addStretch();v.addLayout(h)
         self.search.textChanged.connect(self.changed)
         
         self.grid.itemClicked.connect(self.launch)
@@ -58,6 +78,25 @@ class Launcher(QWidget):
         self.back=QPushButton("Voltar aos aplicativos");self.back.clicked.connect(self.go_back);h.insertWidget(1,self.back)
         self.search.setFocus()
         self.render()
+    def resizeEvent(self,e):
+        cols=max(2,min(8,(self.width()-100)//132))
+        rows=max(1,min(3,(self.height()-200)//116))
+        self.grid.setFixedWidth(cols*132+4)
+        self.grid.setFixedHeight(rows*116+4)
+        self.search.setFixedWidth(min(400,max(160,self.width()-100)))
+        self.perpage=cols*rows
+        if not self.wallpaper.isNull():
+            small=self.wallpaper.scaled(max(1,self.width()//16),max(1,self.height()//16),Qt.KeepAspectRatioByExpanding,Qt.SmoothTransformation)
+            self.bg=small.scaled(self.size(),Qt.KeepAspectRatioByExpanding,Qt.SmoothTransformation)
+        self.page=0
+        self.render()
+        super().resizeEvent(e)
+    def paintEvent(self,e):
+        p=QPainter(self)
+        p.fillRect(self.rect(),QColor("#191d24"))
+        if not self.bg.isNull():
+            p.drawPixmap((self.width()-self.bg.width())//2,(self.height()-self.bg.height())//2,self.bg)
+            p.fillRect(self.rect(),QColor(10,14,20,180))
     def filtered(self):
         q=self.search.text().casefold().strip()
         if q:return [i for i in self.ids if q in (self.apps[i].get_display_name()+" "+i).casefold()]
@@ -80,6 +119,7 @@ class Launcher(QWidget):
                         if not q.isNull():break
                 elif hasattr(icon,"get_file"):q=QIcon(icon.get_file().get_path() or "")
             if q.isNull():q=QIcon.fromTheme("application-x-executable")
+            if q.isNull():q=self.style().standardIcon(QStyle.SP_FileIcon)
             item=QListWidgetItem(q,a.get_display_name());item.setData(Qt.UserRole,i);self.grid.addItem(item)
         self.back.setVisible(self.folder is not None)
         self.counter.setText(f"{self.page+1} / {max(1,(len(ids)+self.perpage-1)//self.perpage)}")
