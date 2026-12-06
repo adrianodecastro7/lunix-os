@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$0")"
+work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/lunix.XXXXXX")
+trap 'sudo umount "$work/media" 2>/dev/null || true; sudo rm -rf "$work"' EXIT
+mkdir -p dist "$work/media"
+name=kubuntu-24.04.5-desktop-amd64.iso
+curl -fL --retry 3 "https://cdimage.ubuntu.com/kubuntu/releases/24.04/release/$name" -o "$work/base.iso"
+echo "ae59e59c54337bcd8f8e60825b4a3f58797121ae0e89855524ffc92b8075c1d6  $work/base.iso" | sha256sum -c -
+sudo mount -o loop,ro "$work/base.iso" "$work/media"
+ls -lh "$work/media/casper"
+mapfile -t layers < <(find "$work/media/casper" -maxdepth 1 -name '*.squashfs' -type f)
+if [[ ${#layers[@]} != 1 ]]; then
+  echo 'Layout de múltiplas camadas: interrompendo para revisão, sem produzir ISO incorreta.'
+  exit 2
+fi
+rel=${layers[0]#"$work/media/"}
+sudo unsquashfs -d "$work/root" "${layers[0]}"
+r="$work/root"
+[[ -d "$r/usr/share/plasma" && -f "$r/etc/os-release" ]]
+sudo install -Dm644 recursos/LunixDark.colors "$r/usr/share/color-schemes/LunixDark.colors"
+sudo install -Dm644 aplicativos.tsv "$r/usr/share/lunix/aplicativos.tsv"
+sudo install -Dm755 primeira-sessao.sh "$r/usr/local/bin/lunix-primeira-sessao"
+sudo install -Dm644 lunix-primeira-sessao.desktop "$r/etc/xdg/autostart/lunix-primeira-sessao.desktop"
+sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
+sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
+args=(-map "$work/new.squashfs" "/$rel")
+if [[ -f "$work/media/casper/filesystem.size" ]]; then args+=(-map "$work/filesystem.size" /casper/filesystem.size); fi
+if [[ -f "$work/media/md5sum.txt" ]]; then
+python3 - "$work" "$rel" <<'PY'
+import sys,pathlib,hashlib
+w=pathlib.Path(sys.argv[1]); rel=sys.argv[2]
+repl={rel:w/'new.squashfs'}
+if (w/'media/casper/filesystem.size').exists(): repl['casper/filesystem.size']=w/'filesystem.size'
+with (w/'md5sum.txt').open('w') as out:
+ for line in (w/'media/md5sum.txt').read_text().splitlines():
+  parts=line.split(maxsplit=1)
+  if len(parts)==2 and parts[1].lstrip('*').removeprefix('./') in repl:
+   with repl[parts[1].lstrip('*').removeprefix('./')].open('rb') as f: digest=hashlib.file_digest(f,'md5').hexdigest()
+   line=digest+'  '+parts[1].lstrip('*')
+  out.write(line+'\n')
+PY
+args+=(-map "$work/md5sum.txt" /md5sum.txt)
+fi
+sudo rm -rf "$r"
+out="$work/Lunix_OS_1.0_Luna_Alpha1_amd64.iso"
+xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
+xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
+grep -q 'El Torito boot img' dist/boot-report.txt
+(cd "$work"; sha256sum "$(basename "$out")") > dist/SHA256SUMS
+split -b 1800M -d -a 2 "$out" "dist/$(basename "$out").part"
