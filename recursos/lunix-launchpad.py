@@ -198,4 +198,14 @@ class Launcher(QWidget):
 
 app=QApplication(sys.argv)
 w=Launcher();w.showFullScreen()
+if "--self-test" in sys.argv:
+    app.processEvents()
+    assert w.apps, "Nenhum aplicativo encontrado"
+    assert w.grid.count(), "Grade vazia"
+    w.search.setText("konsole")
+    app.processEvents()
+    assert w.grid.count(), "Pesquisa não encontrou Konsole"
+    print("Launchpad: inicialização, grade e pesquisa OK")
+    w.close()
+    sys.exit(0)
 sys.exit(app.exec_())
