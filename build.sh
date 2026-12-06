@@ -38,6 +38,8 @@ if [[ -d "$r/usr/share/sddm/themes/breeze" ]]; then
   sudo install -Dm644 recursos/lunix-sddm.conf "$r/etc/sddm.conf.d/90-lunix.conf"
 fi
 sudo install -Dm644 recursos/INICIALIZACAO.md "$r/usr/share/lunix/INICIALIZACAO.md"
+sudo install -Dm644 recursos/catalogo.html "$r/usr/share/lunix/catalogo.html"
+sudo install -Dm644 recursos/lunix-catalogo.desktop "$r/usr/share/applications/lunix-catalogo.desktop"
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
