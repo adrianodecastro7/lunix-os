@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/lunix.XXXXXX")
 trap 'sudo umount "$work/media" 2>/dev/null || true; sudo rm -rf "$work"' EXIT
 mkdir -p dist "$work/media"
+(cd recursos && sha256sum -c graficos.sha256)
 name=kubuntu-24.04.5-desktop-amd64.iso
 curl -fL --retry 3 "https://cdimage.ubuntu.com/kubuntu/releases/24.04/release/$name" -o "$work/base.iso"
 echo "ae59e59c54337bcd8f8e60825b4a3f58797121ae0e89855524ffc92b8075c1d6  $work/base.iso" | sha256sum -c -
@@ -26,9 +27,9 @@ sudo install -Dm644 recursos/LunixLight.colors "$r/usr/share/color-schemes/Lunix
 sudo install -Dm644 recursos/layout.js "$r/usr/share/lunix/layout.js"
 sudo install -Dm644 recursos/sobre.html "$r/usr/share/lunix/sobre.html"
 sudo install -Dm644 recursos/lunix-about.desktop "$r/usr/share/applications/lunix-about.desktop"
-if [[ -f recursos/wallpaper.jpg ]]; then
-  sudo install -Dm644 recursos/wallpaper.jpg "$r/usr/share/lunix/wallpaper.jpg"
-fi
+sudo install -Dm644 recursos/wallpaper.jpg "$r/usr/share/lunix/wallpaper.jpg"
+sudo install -Dm644 recursos/luna.png "$r/usr/share/lunix/luna.png"
+sudo install -Dm644 recursos/luna.png "$r/usr/share/pixmaps/lunix.png"
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
