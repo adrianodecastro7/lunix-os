@@ -33,10 +33,7 @@ sudo install -Dm644 recursos/luna.png "$r/usr/share/pixmaps/lunix.png"
 sudo install -Dm755 recursos/lunix-apps.sh "$r/usr/local/bin/lunix-apps"
 sudo install -Dm644 recursos/lunix-apps.desktop "$r/usr/share/applications/lunix-apps.desktop"
 sudo install -Dm644 recursos/ALPHA3.md "$r/usr/share/lunix/ALPHA3.md"
-if [[ -d "$r/usr/share/sddm/themes/breeze" ]]; then
-  sudo install -Dm644 recursos/sddm-theme.conf.user "$r/usr/share/sddm/themes/breeze/theme.conf.user"
-  sudo install -Dm644 recursos/lunix-sddm.conf "$r/etc/sddm.conf.d/90-lunix.conf"
-fi
+sudo bash recursos/telas-sistema.sh "$r"
 sudo install -Dm644 recursos/INICIALIZACAO.md "$r/usr/share/lunix/INICIALIZACAO.md"
 sudo install -Dm644 recursos/catalogo.html "$r/usr/share/lunix/catalogo.html"
 sudo install -Dm644 recursos/lunix-catalogo.desktop "$r/usr/share/applications/lunix-catalogo.desktop"
