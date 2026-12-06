@@ -30,6 +30,9 @@ sudo install -Dm644 recursos/lunix-about.desktop "$r/usr/share/applications/luni
 sudo install -Dm644 recursos/wallpaper.jpg "$r/usr/share/lunix/wallpaper.jpg"
 sudo install -Dm644 recursos/luna.png "$r/usr/share/lunix/luna.png"
 sudo install -Dm644 recursos/luna.png "$r/usr/share/pixmaps/lunix.png"
+sudo install -Dm755 recursos/lunix-apps.sh "$r/usr/local/bin/lunix-apps"
+sudo install -Dm644 recursos/lunix-apps.desktop "$r/usr/share/applications/lunix-apps.desktop"
+sudo install -Dm644 recursos/ALPHA3.md "$r/usr/share/lunix/ALPHA3.md"
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
@@ -51,7 +54,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha2_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha3_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
