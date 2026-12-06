@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Lunix — aparência inicial
+Exec=/usr/local/bin/lunix-primeira-sessao
+OnlyShowIn=KDE;
+Terminal=false
