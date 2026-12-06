@@ -22,6 +22,13 @@ sudo install -Dm644 recursos/LunixDark.colors "$r/usr/share/color-schemes/LunixD
 sudo install -Dm644 aplicativos.tsv "$r/usr/share/lunix/aplicativos.tsv"
 sudo install -Dm755 primeira-sessao.sh "$r/usr/local/bin/lunix-primeira-sessao"
 sudo install -Dm644 lunix-primeira-sessao.desktop "$r/etc/xdg/autostart/lunix-primeira-sessao.desktop"
+sudo install -Dm644 recursos/LunixLight.colors "$r/usr/share/color-schemes/LunixLight.colors"
+sudo install -Dm644 recursos/layout.js "$r/usr/share/lunix/layout.js"
+sudo install -Dm644 recursos/sobre.html "$r/usr/share/lunix/sobre.html"
+sudo install -Dm644 recursos/lunix-about.desktop "$r/usr/share/applications/lunix-about.desktop"
+if [[ -f recursos/wallpaper.jpg ]]; then
+  sudo install -Dm644 recursos/wallpaper.jpg "$r/usr/share/lunix/wallpaper.jpg"
+fi
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
@@ -43,7 +50,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha1_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha2_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
