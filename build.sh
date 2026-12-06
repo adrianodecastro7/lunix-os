@@ -42,9 +42,13 @@ sudo install -Dm644 recursos/catalogo.html "$r/usr/share/lunix/catalogo.html"
 sudo install -Dm644 recursos/lunix-catalogo.desktop "$r/usr/share/applications/lunix-catalogo.desktop"
 sudo bash recursos/identidade.sh "$r"
 sudo bash recursos/portugues-br.sh "$r"
+if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
+  sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
+fi
 sudo mksquashfs "$r" "$work/new.squashfs" -noappend -comp xz -processors 2
 sudo du -sx --block-size=1 "$r" | cut -f1 > "$work/filesystem.size"
 args=(-map "$work/new.squashfs" "/$rel")
+if [[ -f "$work/filesystem.manifest" ]]; then args+=(-map "$work/filesystem.manifest" /casper/filesystem.manifest); fi
 if [[ -f "$work/media/casper/filesystem.size" ]]; then args+=(-map "$work/filesystem.size" /casper/filesystem.size); fi
 if [[ -f "$work/media/boot/grub/grub.cfg" ]]; then
   python3 recursos/personalizar-grub.py "$work/media/boot/grub/grub.cfg" "$work/grub.cfg"
@@ -55,6 +59,7 @@ python3 - "$work" "$rel" <<'PY'
 import sys,pathlib,hashlib
 w=pathlib.Path(sys.argv[1]); rel=sys.argv[2]
 repl={rel:w/'new.squashfs'}
+if (w/'filesystem.manifest').exists(): repl['casper/filesystem.manifest']=w/'filesystem.manifest'
 if (w/'grub.cfg').exists(): repl['boot/grub/grub.cfg']=w/'grub.cfg'
 if (w/'media/casper/filesystem.size').exists(): repl['casper/filesystem.size']=w/'filesystem.size'
 with (w/'md5sum.txt').open('w') as out:
