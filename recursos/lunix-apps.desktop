@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Central de aplicativos Lunix
+Comment=Instalar aplicativos selecionados após a instalação do sistema
+Exec=/usr/local/bin/lunix-apps
+Icon=system-software-install
+Terminal=true
+Categories=System;
