@@ -39,3 +39,21 @@ for item in home computer trash; do
  fi
  chmod 755 "$r/etc/skel/Desktop/lunix-$item.desktop"
 done
+
+# Calamares: edit display strings only, leaving module names and paths intact.
+python3 - "$r" <<'PY'
+import pathlib,re,sys,shutil
+r=pathlib.Path(sys.argv[1])
+p=r/'etc/calamares/branding/kubuntu/branding.desc'
+if p.is_file():
+ t=p.read_text()
+ names={'productName':'Lunix OS','shortProductName':'Lunix OS','version':'1.0','shortVersion':'1.0','versionedName':'Lunix OS 1.0 — Luna','shortVersionedName':'Lunix OS 1.0'}
+ for k,v in names.items():
+  t=re.sub(r'^([ \t]*'+k+r':[ \t]*).+$',lambda m:m[1]+'"'+v+'"',t,flags=re.M)
+ for k in ('productLogo','productIcon'):
+  t=re.sub(r'^([ \t]*'+k+r':[ \t]*).+$',lambda m:m[1]+'"lunix.png"',t,flags=re.M)
+ shutil.copyfile(r/'usr/share/lunix/luna.png',p.parent/'lunix.png')
+ p.write_text(t)
+else:
+ print('AVISO: branding Calamares não encontrado; manter configuração original')
+PY
