@@ -46,6 +46,7 @@ sudo chroot "$r" env QT_QPA_PLATFORM=offscreen /usr/bin/python3 -c "from PyQt5.Q
 sudo test -s "$r/usr/share/lunix/wallpaper.jpg"
 sudo test -s "$r/usr/share/lunix/luna.png"
 sudo test -x "$r/usr/local/bin/lunix-launchpad"
+sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp XDG_CONFIG_HOME=/tmp/lunix-test XDG_CURRENT_DESKTOP=KDE /usr/local/bin/lunix-launchpad --self-test
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
@@ -77,7 +78,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha4_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha5_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
