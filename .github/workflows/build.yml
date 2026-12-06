@@ -1,4 +1,4 @@
-name: Construir Lunix Alpha 2
+name: Construir Lunix Alpha 3
 on:
   workflow_dispatch:
 permissions:
@@ -15,13 +15,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xorriso squashfs-tools
           df -h
-          bash -n build.sh primeira-sessao.sh
+          bash -n build.sh
+          bash -n primeira-sessao.sh
+          bash -n recursos/lunix-apps.sh
       - name: Construir ISO
         run: bash build.sh
       - name: Disponibilizar partes
         uses: actions/upload-artifact@v4
         with:
-          name: Lunix-Alpha2
+          name: Lunix-Alpha3
           path: dist/
           compression-level: 0
           retention-days: 7
