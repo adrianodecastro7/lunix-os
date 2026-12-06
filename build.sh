@@ -40,8 +40,11 @@ fi
 sudo install -Dm644 recursos/INICIALIZACAO.md "$r/usr/share/lunix/INICIALIZACAO.md"
 sudo install -Dm644 recursos/catalogo.html "$r/usr/share/lunix/catalogo.html"
 sudo install -Dm644 recursos/lunix-catalogo.desktop "$r/usr/share/applications/lunix-catalogo.desktop"
+sudo install -Dm755 recursos/lunix-launchpad.py "$r/usr/local/bin/lunix-launchpad"
+sudo install -Dm644 recursos/lunix-launchpad.desktop "$r/usr/share/applications/lunix-launchpad.desktop"
 sudo bash recursos/identidade.sh "$r"
 sudo bash recursos/portugues-br.sh "$r"
+sudo chroot "$r" /usr/bin/python3 -c "from PyQt5 import QtWidgets; from gi.repository import Gio"
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
