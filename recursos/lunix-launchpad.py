@@ -66,9 +66,8 @@ class Launcher(QWidget):
         v.addWidget(self.grid,0,Qt.AlignHCenter)
         v.addStretch(1)
         h=QHBoxLayout();h.addStretch()
-        prev=QPushButton("‹ Anterior");prev.clicked.connect(lambda:self.move(-1));h.addWidget(prev)
-        self.counter=QLabel();h.addWidget(self.counter)
-        nxt=QPushButton("Próxima ›");nxt.clicked.connect(lambda:self.move(1));h.addWidget(nxt)
+        self.dots=QHBoxLayout();h.addLayout(self.dots)
+        self.counter=QLabel();h.addWidget(self.counter);self.counter.hide()
         h.addStretch();v.addLayout(h)
         self.search.textChanged.connect(self.changed)
         
@@ -122,7 +121,21 @@ class Launcher(QWidget):
             if q.isNull():q=self.style().standardIcon(QStyle.SP_FileIcon)
             item=QListWidgetItem(q,a.get_display_name());item.setData(Qt.UserRole,i);self.grid.addItem(item)
         self.back.setVisible(self.folder is not None)
-        self.counter.setText(f"{self.page+1} / {max(1,(len(ids)+self.perpage-1)//self.perpage)}")
+        pages=max(1,(len(ids)+self.perpage-1)//self.perpage)
+        while self.dots.count():
+            w=self.dots.takeAt(0).widget()
+            if w:w.deleteLater()
+        for n in range(pages):
+            dot=QPushButton("●" if n==self.page else "○")
+            dot.setAccessibleName(f"Página {n+1}")
+            dot.setFixedSize(26,26)
+            dot.setStyleSheet("background:transparent;padding:0;font-size:20px;color:white")
+            dot.clicked.connect(lambda checked=False,n=n:self.select_page(n))
+            self.dots.addWidget(dot)
+    def select_page(self,n):
+        self.page=n;self.render()
+    def wheelEvent(self,e):
+        self.move(-1 if e.angleDelta().y()>0 else 1)
     def keyboard_launch(self,item):
         if self.grid.hasFocus():self.launch(item)
     def save(self):
@@ -173,7 +186,7 @@ class Launcher(QWidget):
         try:
             if self.apps[item.data(Qt.UserRole)].launch([],None):self.close()
         except Exception as e:
-            self.counter.setText("Não foi possível abrir o aplicativo")
+            self.counter.setText("Não foi possível abrir o aplicativo");self.counter.show()
             print(e,file=sys.stderr)
         finally:self.setProperty("launching",False)
     def keyPressEvent(self,e):
