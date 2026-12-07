@@ -21,7 +21,7 @@ cp -L /etc/resolv.conf "$r/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"
 chmod 755 "$r/usr/sbin/policy-rc.d"
 chroot "$r" apt-get update
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi virtualbox-guest-x11 virtualbox-guest-utils
 # Install approved Ubuntu-native applications into the image itself.
 chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
 chroot "$r" dpkg-query -W vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor
@@ -70,10 +70,12 @@ cat > "$r/usr/share/applications/lunix-openoffice.desktop" <<'EOF'
 Type=Application
 Name=Apache OpenOffice
 Exec=/opt/openoffice4/program/soffice %U
-Icon=libreoffice-startcenter
+Icon=/usr/share/pixmaps/lunix-openoffice.png
 Terminal=false
 Categories=Office;
 EOF
+icon=$(find "$r/opt/openoffice4" -type f -iname "*mainapp*.png" | sort | tail -1)
+if [[ -n "$icon" ]]; then install -Dm644 "$icon" "$r/usr/share/pixmaps/lunix-openoffice.png"; else sed -i "s|^Icon=.*|Icon=libreoffice-startcenter|" "$r/usr/share/applications/lunix-openoffice.desktop"; fi
 rm -rf "$r/tmp/lunix-office"
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
