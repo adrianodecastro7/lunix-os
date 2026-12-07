@@ -50,6 +50,31 @@ install_native localsend https://github.com/localsend/localsend/releases/downloa
 install_native artcraft-launcher https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-linux-x86_64.deb 091587854c1bf354e79a5fcb2c6b2426451d3e61d8f9522a05e1ed481d20268f
 install_native exifcleaner https://github.com/szTheory/exifcleaner/releases/download/v4.8.0/exifcleaner_4.8.0_amd64.deb d6d29e9c340c60535edadfae45f08deeb931b192d5c5a14bb9a4b679c76acd72
 rmdir "$r/tmp/lunix-debs"
+# Apache OpenOffice: upstream pt-BR distribution, retain bundled license notices.
+aoo=Apache_OpenOffice_4.1.17_Linux_x86-64_install-deb_pt-BR.tar.gz
+aoo_url=https://downloads.apache.org/openoffice/4.1.17/binaries/pt-BR
+install -d -m 755 "$r/tmp/lunix-office"
+curl -fLSs --retry 3 "$aoo_url/$aoo" -o "$r/tmp/lunix-office/$aoo"
+curl -fLSs --retry 3 "$aoo_url/$aoo.sha256" -o "$r/tmp/lunix-office/$aoo.sha256"
+(cd "$r/tmp/lunix-office"; sha256sum -c "$aoo.sha256"; tar -xzf "$aoo")
+mapfile -t office_debs < <(find "$r/tmp/lunix-office" -type f -name '*.deb' ! -path '*/desktop-integration/*' | sort)
+[[ ${#office_debs[@]} -gt 0 ]]
+office_args=()
+for deb in "${office_debs[@]}"; do office_args+=("${deb#"$r"}"); done
+# Keep LibreOffice and its existing desktop integration intact.
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends "${office_args[@]}"
+test -x "$r/opt/openoffice4/program/soffice"
+install -d "$r/usr/share/applications"
+cat > "$r/usr/share/applications/lunix-openoffice.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Apache OpenOffice
+Exec=/opt/openoffice4/program/soffice %U
+Icon=libreoffice-startcenter
+Terminal=false
+Categories=Office;
+EOF
+rm -rf "$r/tmp/lunix-office"
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
 printf 'LANG=pt_BR.UTF-8\nLANGUAGE=pt_BR:pt\n' > "$r/etc/default/locale"
