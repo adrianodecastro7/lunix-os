@@ -25,3 +25,4 @@ kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
 qdbus org.kde.KWin /KWin reconfigure || true
 touch "$marker"
+/usr/local/bin/lunix-boas-vindas &
