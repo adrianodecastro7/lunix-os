@@ -42,6 +42,9 @@ sudo install -Dm644 recursos/lunix-launchpad.desktop "$r/usr/share/applications/
 sudo install -Dm644 recursos/lunix-browser.desktop "$r/usr/share/applications/lunix-browser.desktop"
 sudo bash recursos/identidade.sh "$r"
 sudo bash recursos/ajustes-alpha6.sh "$r"
+sudo install -Dm755 recursos/lunix-boas-vindas.py "$r/usr/local/bin/lunix-boas-vindas"
+sudo install -Dm644 recursos/lunix-boas-vindas.desktop "$r/usr/share/applications/lunix-boas-vindas.desktop"
+sudo bash recursos/auditar-recepcao.sh "$r" > dist/recepcao-auditoria.txt
 sudo bash recursos/portugues-br.sh "$r"
 sudo chroot "$r" /usr/bin/python3 -c "from PyQt5 import QtWidgets; from gi.repository import Gio"
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen /usr/bin/python3 -c "from PyQt5.QtWidgets import QApplication; a=QApplication([]); print('Qt OK')"
@@ -49,6 +52,7 @@ sudo test -s "$r/usr/share/lunix/wallpaper.jpg"
 sudo test -s "$r/usr/share/lunix/luna.png"
 sudo test -x "$r/usr/local/bin/lunix-launchpad"
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp XDG_CONFIG_HOME=/tmp/lunix-test XDG_CURRENT_DESKTOP=KDE /usr/local/bin/lunix-launchpad --self-test
+sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp /usr/local/bin/lunix-boas-vindas --self-test
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
