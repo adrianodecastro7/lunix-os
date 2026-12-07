@@ -31,6 +31,17 @@ try {
     tasks.writeConfig("launchers", ["applications:lunix-launchpad.desktop", "applications:org.kde.dolphin.desktop", "applications:lunix-browser.desktop", "applications:systemsettings.desktop", "applications:lunix-apps.desktop"]);
     add(dock, "org.kde.plasma.trash");
     for (var i=0;i<old.length;i++) old[i].remove();
+    // Folder View: arrange the existing desktop files in vertical columns.
+    try {
+        var ds = desktops();
+        for (var k=0;k<ds.length;k++) {
+            if (ds[k].wallpaperPlugin === undefined) continue;
+            ds[k].currentConfigGroup = ["General"];
+            ds[k].writeConfig("arrangement", 1);
+            ds[k].writeConfig("alignment", 0);
+            ds[k].writeConfig("sortMode", -1);
+        }
+    } catch (desktopError) { print("LUNIX_DESKTOP_WARNING: "+desktopError); }
     print("LUNIX_LAYOUT_OK");
 } catch(e) {
     for(var j=0;j<created.length;j++) created[j].remove();
