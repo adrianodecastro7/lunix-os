@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [[ $EUID == 0 ]] || exit 1
+[[ -r /proc/cmdline ]] || exit 1
 if grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then echo 'Instalação disponível somente no sistema instalado.'; exit 1; fi
 export DEBIAN_FRONTEND=noninteractive
 case "${1:-}" in
@@ -17,5 +18,19 @@ case "${1:-}" in
   chmod 755 "$tmp"
   curl -fLSs https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$tmp/chrome.deb"
   apt-get update; apt-get install -y "$tmp/chrome.deb";;
+ fdm)
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  chmod 755 "$tmp"
+  curl -fLSs --retry 3 https://files2.freedownloadmanager.org/6/latest/freedownloadmanager.deb -o "$tmp/fdm.deb"
+  printf '%s  %s\n' '5cb172a75d91b48b830b524efeca231579345895fcdf76d57ac6a87308bd0832' "$tmp/fdm.deb" | sha256sum -c -
+  [[ $(dpkg-deb -f "$tmp/fdm.deb" Architecture) == amd64 ]]
+  apt-get update; apt-get install -y "$tmp/fdm.deb";;
+ remote)
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  chmod 755 "$tmp"
+  curl -fLSs --retry 3 https://dl.google.com/linux/direct/chrome-remote-desktop_current_amd64.deb -o "$tmp/remote.deb"
+  [[ $(dpkg-deb -f "$tmp/remote.deb" Package) == chrome-remote-desktop ]]
+  [[ $(dpkg-deb -f "$tmp/remote.deb" Architecture) == amd64 ]]
+  apt-get update; apt-get install -y "$tmp/remote.deb";;
  *) exit 2;;
 esac
