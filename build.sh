@@ -61,6 +61,9 @@ sudo test -x "$r/usr/local/bin/lunix-launchpad"
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp XDG_CONFIG_HOME=/tmp/lunix-test XDG_CURRENT_DESKTOP=KDE /usr/local/bin/lunix-launchpad --self-test
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp /usr/local/bin/lunix-boas-vindas --self-test
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp /usr/local/bin/lunix-central --self-test
+# Save an inventory even if the final image fails to build.
+sudo chroot "$r" dpkg-query -W -f='${Package}\t${Version}\t${db:Status-Status}\n' > dist/pacotes-auditoria.tsv
+sudo find "$r/etc/calamares/branding" -maxdepth 3 -type f -printf '%P\n' > dist/calamares-auditoria.txt
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
