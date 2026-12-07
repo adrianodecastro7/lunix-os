@@ -5,7 +5,7 @@ r=${1:?root required}
 # Preserve upstream package-management and release metadata.
 install -d "$r/usr/share/lunix"
 cat > "$r/usr/share/lunix/identidade.txt" <<'EOF'
-Lunix OS 1.0 — Luna (Alpha 5)
+Lunix OS 1.0 — Luna (Alpha 6)
 Simplicidade por natureza.
 Base: Kubuntu / Ubuntu 24.04 LTS
 EOF
