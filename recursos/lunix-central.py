@@ -19,7 +19,7 @@ status=QLabel("Sessão de demonstração: instale o sistema para adicionar pacot
 log=QPlainTextEdit();log.setReadOnly(True)
 proc=QProcess(w);proc.setProcessChannelMode(QProcess.MergedChannels)
 buttons=[]
-packages={"essenciais":"vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor".split(),"brave":["brave-browser"],"chrome":["google-chrome-stable"]}
+packages={"essenciais":"vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor".split(),"brave":["brave-browser"],"chrome":["google-chrome-stable"],"fdm":["freedownloadmanager"],"remote":["chrome-remote-desktop"]}
 def installed(mode):
     p=subprocess.run(["dpkg-query","-W","-f=${db:Status-Status}\\n",*packages[mode]],capture_output=True,text=True)
     return p.returncode==0 and p.stdout.splitlines()==["installed"]*len(packages[mode])
@@ -42,7 +42,7 @@ def failure(error):
     refresh_buttons()
 proc.readyReadStandardOutput.connect(lambda:log.appendPlainText(bytes(proc.readAllStandardOutput()).decode(errors="replace").rstrip()))
 proc.finished.connect(finished);proc.errorOccurred.connect(failure)
-for label,mode in [("Instalar aplicativos essenciais do Ubuntu","essenciais"),("Instalar Brave","brave"),("Instalar Google Chrome","chrome")]:
+for label,mode in [("Instalar aplicativos essenciais do Ubuntu","essenciais"),("Instalar Brave","brave"),("Instalar Google Chrome","chrome"),("Instalar Free Download Manager","fdm"),("Instalar Chrome Remote Desktop","remote")]:
     b=QPushButton(label);b.setEnabled(not live);b.clicked.connect(lambda checked=False,m=mode:start(["/usr/local/libexec/lunix-instalar",m]));b.setProperty("mode",mode);b.setProperty("label",label);buttons.append(b);v.addWidget(b)
 refresh_buttons()
 def catalog():
@@ -57,10 +57,11 @@ def catalog():
         matches=[a for a in articles if q.text().casefold() in re.sub("<[^>]+>"," ",a).casefold()]
         view.setHtml("<style>body{color:#eee}a{color:#ffc078}h2{font-size:18px}</style><h1>Aplicativos complementares</h1><p>Consulte os requisitos e a procedência antes de instalar.</p>"+"<hr>".join(matches))
     q.textChanged.connect(refresh);refresh();d.exec_()
+b=QPushButton("Filee — página oficial de instalação");b.clicked.connect(lambda:subprocess.Popen(["xdg-open","https://filee.sh/"]));v.addWidget(b)
 b=QPushButton("Catálogo de aplicativos complementares");b.clicked.connect(catalog);v.addWidget(b)
 if "--catalogo" in sys.argv:
     catalog();sys.exit(0)
 v.addWidget(log,1)
 if "--self-test" in sys.argv:
-    w.show();app.processEvents();assert len(buttons)==3;w.close();sys.exit(0)
+    w.show();app.processEvents();assert len(buttons)==5;w.close();sys.exit(0)
 w.show();sys.exit(app.exec_())
