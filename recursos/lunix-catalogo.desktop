@@ -6,3 +6,4 @@ Exec=/usr/local/bin/lunix-central --catalogo
 Icon=system-software-install
 Categories=System;
 Terminal=false
+NoDisplay=true
