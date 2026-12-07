@@ -1,0 +1,14 @@
+[Unit]
+Description=Carregar perfil AppArmor do ExifCleaner
+After=apparmor.service
+Before=display-manager.service
+ConditionSecurity=apparmor
+ConditionPathExists=/etc/apparmor.d/lunix-exifcleaner
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/apparmor_parser -r /etc/apparmor.d/lunix-exifcleaner
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
