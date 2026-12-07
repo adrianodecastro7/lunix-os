@@ -21,6 +21,7 @@ jobs:
           bash -n recursos/ajustes-alpha6.sh
           bash -n recursos/auditar-recepcao.sh
           bash -n recursos/telas-sistema.sh
+          bash -n recursos/ksplash-lunix.sh
           bash -n recursos/portugues-br.sh
           python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py recursos/lunix-boas-vindas.py
           bash -n testar-interface.sh
