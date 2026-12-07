@@ -1,0 +1,14 @@
+[Unit]
+Description=Carregar perfil AppArmor do Brave no Lunix
+After=apparmor.service
+Before=display-manager.service
+ConditionSecurity=apparmor
+ConditionPathExists=/etc/apparmor.d/brave
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/apparmor_parser -r /etc/apparmor.d/brave
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
