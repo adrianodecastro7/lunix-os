@@ -46,7 +46,7 @@ class Launcher(QWidget):
         self.ids+=sorted(set(self.apps)-set(self.ids),key=lambda i:self.apps[i].get_display_name().casefold())
         self.folders={k:[i for i in v if i in self.apps] for k,v in self.folders.items() if isinstance(k,str) and isinstance(v,list)}
         if not self.state.exists():
-            preferred=("brave","chrome","fdm","mailcraft","whatsapp","remotedesktop","openoffice","pdfcraft","okular","photocraft","tracedraw","gwenview","vlc","mp3tag","elisa","dolphin","filee","localsend","ark","kate","kcalc","spectacle","timeshift","discover","konsole","plasma-systemmonitor","exifcleaner","lunix-apps","lunix-catalogo","lunix-about","firefox")
+            preferred=("brave","chrome","fdm","artcraft","remotedesktop","openoffice","okular","gwenview","vlc","elisa","dolphin","filee","localsend","ark","kate","kcalc","spectacle","timeshift","discover","konsole","plasma-systemmonitor","exifcleaner","lunix-apps","lunix-catalogo","lunix-about","firefox")
             extras=[i for i in self.ids if not any(p in i.casefold() for p in preferred)]
             if extras:self.folders["Sistema"]=extras
         self.page=0
