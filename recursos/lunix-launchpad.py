@@ -87,7 +87,7 @@ class Launcher(QWidget):
         if not self.wallpaper.isNull():
             small=self.wallpaper.scaled(max(1,self.width()//16),max(1,self.height()//16),Qt.KeepAspectRatioByExpanding,Qt.SmoothTransformation)
             self.bg=small.scaled(self.size(),Qt.KeepAspectRatioByExpanding,Qt.SmoothTransformation)
-        self.page=0
+        self.page=min(self.page,max(0,(len(self.filtered())-1)//self.perpage))
         self.render()
         super().resizeEvent(e)
     def paintEvent(self,e):
@@ -124,8 +124,8 @@ class Launcher(QWidget):
         pages=max(1,(len(ids)+self.perpage-1)//self.perpage)
         while self.dots.count():
             w=self.dots.takeAt(0).widget()
-            if w:w.deleteLater()
-        for n in range(pages):
+            if w:w.hide();w.deleteLater()
+        for n in range(pages if pages>1 else 0):
             dot=QPushButton("●" if n==self.page else "○")
             dot.setAccessibleName(f"Página {n+1}")
             dot.setFixedSize(26,26)
@@ -205,6 +205,7 @@ if "--self-test" in sys.argv:
     w.search.setText("konsole")
     app.processEvents()
     assert w.grid.count(), "Pesquisa não encontrou Konsole"
+    assert w.dots.count()==0, "Pagina única não deve mostrar indicadores"
     print("Launchpad: inicialização, grade e pesquisa OK")
     w.close()
     sys.exit(0)
