@@ -39,10 +39,10 @@ logo = logo.Scale(logo.GetWidth() * factor, logo.GetHeight() * factor);
 sprite = Sprite(logo);
 sprite.SetX(Window.GetWidth()/2-logo.GetWidth()/2);
 sprite.SetY(Window.GetHeight()/2-logo.GetHeight()/2);
-fun refresh_callback () {
-  sprite.SetOpacity(0.88 + 0.12 * Math.Sin(Plymouth.GetTime()*2));
-}
-Plymouth.SetRefreshFunction(refresh_callback);
+title = Image.Text("Lunix OS 1.0 - Luna", 1, 1, 1);
+label = Sprite(title);
+label.SetX(Window.GetWidth()/2-title.GetWidth()/2);
+label.SetY(Window.GetHeight()/2+logo.GetHeight()/2+18);
 EOF
 cp "$r/usr/share/lunix/luna.png" "$p/logo.png"
 
@@ -76,3 +76,9 @@ PY
 fi
 install -Dm644 "$r/usr/share/lunix/luna.png" "$r/etc/skel/.face.icon"
 install -Dm644 "$r/usr/share/lunix/luna.png" "$r/usr/share/sddm/faces/lunix.face.icon"
+
+# Activate theme for installed system, without rebuilding the vendor live initrd.
+if [[ -x "$r/usr/bin/update-alternatives" ]] && [[ -n $(find "$r/usr/lib" -path '*/plymouth/script.so' -print -quit) ]]; then
+  chroot "$r" update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/lunix/lunix.plymouth 200
+  chroot "$r" update-alternatives --set default.plymouth /usr/share/plymouth/themes/lunix/lunix.plymouth
+fi
