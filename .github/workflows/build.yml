@@ -23,9 +23,10 @@ jobs:
           bash -n recursos/telas-sistema.sh
           bash -n recursos/ksplash-lunix.sh
           bash -n recursos/portugues-br.sh
-          python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py recursos/lunix-boas-vindas.py
+          python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py recursos/lunix-boas-vindas.py recursos/lunix-central.py
           bash -n testar-interface.sh
           bash -n recursos/lunix-apps.sh
+          bash -n recursos/lunix-instalar.sh
       - name: Construir ISO
         run: bash build.sh
       - name: Disponibilizar partes
