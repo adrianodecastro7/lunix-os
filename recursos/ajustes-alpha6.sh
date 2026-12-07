@@ -22,3 +22,15 @@ for f in "$r"/etc/xdg/autostart/*welcome*.desktop; do
     printf '[Desktop Entry]\nType=Application\nName=Boas-vindas KDE\nHidden=true\n' > "$r/etc/skel/.config/autostart/$(basename "$f")"
   fi
 done
+
+# Lock screen: independent of the SDDM greeter. Keep authentication unchanged.
+install -d "$r/etc/xdg" "$r/etc/skel/.config"
+for dest in "$r/etc/xdg/kscreenlockerrc" "$r/etc/skel/.config/kscreenlockerrc"; do
+  cat > "$dest" <<'EOF'
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/lunix/wallpaper.jpg
+EOF
+done
