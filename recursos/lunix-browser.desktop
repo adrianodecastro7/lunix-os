@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Navegador
+Comment=Navegador padrão do Lunix
+Exec=xdg-open https://www.google.com/
+Icon=internet-web-browser
+Terminal=false
+Categories=Network;WebBrowser;
