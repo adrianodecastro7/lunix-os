@@ -52,7 +52,7 @@ sudo bash recursos/portugues-br.sh "$r"
 sudo test -s "$r/etc/apparmor.d/brave"
 sudo test -x "$r/opt/ExifCleaner/exifcleaner"
 sudo install -Dm644 recursos/lunix-exifcleaner.apparmor "$r/etc/apparmor.d/lunix-exifcleaner"
-sudo chroot "$r" /usr/sbin/apparmor_parser -Q -T /etc/apparmor.d/lunix-exifcleaner
+sudo chroot "$r" /usr/sbin/apparmor_parser -Q -T -K /etc/apparmor.d/lunix-exifcleaner
 sudo install -Dm644 recursos/lunix-brave-profile.service "$r/etc/systemd/system/lunix-brave-profile.service"
 sudo mkdir -p "$r/etc/systemd/system/multi-user.target.wants"
 sudo ln -sfn ../lunix-brave-profile.service "$r/etc/systemd/system/multi-user.target.wants/lunix-brave-profile.service"
