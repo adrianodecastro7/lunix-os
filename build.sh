@@ -50,6 +50,9 @@ sudo install -Dm644 recursos/lunix-boas-vindas.desktop "$r/usr/share/application
 sudo bash recursos/auditar-recepcao.sh "$r" > dist/recepcao-auditoria.txt
 sudo bash recursos/portugues-br.sh "$r"
 sudo test -s "$r/etc/apparmor.d/brave"
+sudo test -x "$r/opt/ExifCleaner/exifcleaner"
+sudo install -Dm644 recursos/lunix-exifcleaner.apparmor "$r/etc/apparmor.d/lunix-exifcleaner"
+sudo chroot "$r" /usr/sbin/apparmor_parser -Q -T /etc/apparmor.d/lunix-exifcleaner
 sudo install -Dm644 recursos/lunix-brave-profile.service "$r/etc/systemd/system/lunix-brave-profile.service"
 sudo mkdir -p "$r/etc/systemd/system/multi-user.target.wants"
 sudo ln -sfn ../lunix-brave-profile.service "$r/etc/systemd/system/multi-user.target.wants/lunix-brave-profile.service"
@@ -95,7 +98,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha7_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha8_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
