@@ -21,10 +21,10 @@ cp -L /etc/resolv.conf "$r/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"
 chmod 755 "$r/usr/sbin/policy-rc.d"
 chroot "$r" apt-get update
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi
 # Install approved Ubuntu-native applications into the image itself.
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
-chroot "$r" dpkg-query -W vlc elisa okular gwenview dolphin ark kate kcalc spectacle timeshift plasma-discover konsole plasma-systemmonitor
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
+chroot "$r" dpkg-query -W vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor
 # Brave: official signed repository, no unsigned packages.
 install -d "$r/usr/share/keyrings" "$r/etc/apt/sources.list.d"
 curl -fLSs --retry 3 https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg -o "$r/usr/share/keyrings/brave-browser-archive-keyring.gpg"
