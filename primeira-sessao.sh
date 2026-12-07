@@ -19,7 +19,20 @@ kwriteconfig5 --file kxkbrc --group Layout --key LayoutList br
 if [[ ${XDG_SESSION_TYPE:-} == x11 ]]; then setxkbmap -model abnt2 br || true; fi
 plasma-apply-wallpaperimage /usr/share/lunix/wallpaper.jpg || true
 if command -v brave-browser >/dev/null; then xdg-settings set default-web-browser brave-browser.desktop || true; fi
-qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /usr/share/lunix/layout.js)"
+# Do not mark success if Plasma rejected the layout.
+result=$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /usr/share/lunix/layout.js)")
+printf '%s\n' "$result"
+if [[ "$result" == *LUNIX_LAYOUT_ERROR* ]]; then exit 1; fi
+# The installed system must not keep a live installer shortcut.
+if [[ -r /proc/cmdline ]] && ! grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then
+  desktop=$(xdg-user-dir DESKTOP)
+  if [[ "$desktop" == "$HOME/"* && -d "$desktop" ]]; then
+    for entry in "$desktop"/*.desktop; do
+      [[ -f "$entry" && ! -L "$entry" ]] || continue
+      if grep -Eq '^Exec=.*(calamares|kubuntu-installer)' "$entry" && grep -Eq '^Name=.*(Lunix OS|Kubuntu)' "$entry"; then rm -- "$entry"; fi
+    done
+  fi
+fi
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
 qdbus org.kde.KWin /KWin reconfigure || true
