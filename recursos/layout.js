@@ -13,7 +13,7 @@ try {
     top.height = 34;
     var menu = add(top, "org.kde.plasma.kickoff");
     menu.currentConfigGroup = ["General"];
-    menu.writeConfig("icon", "start-here");
+    menu.writeConfig("icon", "lunix");
     add(top, "org.kde.plasma.appmenu");
     add(top, "org.kde.plasma.panelspacer");
     add(top, "org.kde.plasma.systemtray");
