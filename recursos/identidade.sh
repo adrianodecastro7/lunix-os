@@ -57,3 +57,40 @@ if p.is_file():
 else:
  print('AVISO: branding Calamares não encontrado; manter configuração original')
 PY
+
+# Preserve the Calamares slideshow API and replace only the visual component.
+python3 - "$r" <<'PYSLIDES'
+import pathlib,re,sys
+r=pathlib.Path(sys.argv[1]);p=r/'etc/calamares/branding/kubuntu/branding.desc'
+if not p.is_file(): raise SystemExit('Calamares branding ausente')
+t=p.read_text()
+m=re.search(r'^\s*slideshow:\s*["\']?([^"\'\s#]+)',t,re.M)
+if not m:
+ print('AVISO: slideshow não declarado; configuração original preservada')
+else:
+ q=p.parent/m.group(1)
+ if q.is_file() and q.suffix=='.qml':
+  original=q.read_text()
+  if 'presentation' in original or 'Presentation' in original:
+   print('AVISO: slideshow possui API específica; revisão necessária:',q)
+  else:
+   q.write_text("""import QtQuick 2.0
+Rectangle {
+    color: "#191d24"
+    property int current: 0
+    property var titles: ["Bem-vindo ao Lunix OS", "Simplicidade por natureza", "Seus aplicativos", "Arquivos e produtividade", "Seu sistema, suas escolhas", "Tudo pronto para começar"]
+    property var descriptions: ["Lunix OS 1.0 — Luna", "Uma experiência limpa, familiar e em português.", "Navegue, ouça música e organize seus documentos.", "Encontre seus aplicativos na Launchpad.", "Personalize o ambiente no painel de configurações.", "A instalação está preparando o seu computador."]
+    Timer { interval: 10000; running: true; repeat: true; onTriggered: parent.current = (parent.current + 1) % 6 }
+    Column {
+        anchors.centerIn: parent
+        width: parent.width * 0.85
+        spacing: 18
+        Image { source: "lunix.png"; width: 110; height: 110; fillMode: Image.PreserveAspectFit; anchors.horizontalCenter: parent.horizontalCenter }
+        Text { text: titles[current]; color: "#ffffff"; font.pixelSize: 27; font.bold: true; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap }
+        Text { text: descriptions[current]; color: "#bd895a"; font.pixelSize: 18; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap }
+    }
+}
+""")
+   print('Slideshow Lunix:',q)
+ else: print('AVISO: arquivo de slideshow não identificado:',q)
+PYSLIDES
