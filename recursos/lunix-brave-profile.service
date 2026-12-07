@@ -8,6 +8,7 @@ ConditionPathExists=/etc/apparmor.d/brave
 [Service]
 Type=oneshot
 ExecStart=/usr/sbin/apparmor_parser -r /etc/apparmor.d/brave
+ExecStart=/usr/sbin/apparmor_parser -r /etc/apparmor.d/lunix-exifcleaner
 RemainAfterExit=yes
 
 [Install]
