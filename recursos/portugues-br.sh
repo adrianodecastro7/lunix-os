@@ -25,6 +25,14 @@ chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-r
 # Install approved Ubuntu-native applications into the image itself.
 chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
 chroot "$r" dpkg-query -W vlc elisa okular gwenview dolphin ark kate kcalc spectacle timeshift plasma-discover konsole plasma-systemmonitor
+# Brave: official signed repository, no unsigned packages.
+install -d "$r/usr/share/keyrings" "$r/etc/apt/sources.list.d"
+curl -fLSs --retry 3 https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg -o "$r/usr/share/keyrings/brave-browser-archive-keyring.gpg"
+chmod 644 "$r/usr/share/keyrings/brave-browser-archive-keyring.gpg"
+printf '%s\n' 'deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main' > "$r/etc/apt/sources.list.d/brave-browser-release.list"
+chroot "$r" apt-get update
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y brave-browser
+chroot "$r" dpkg-query -W brave-browser
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
 printf 'LANG=pt_BR.UTF-8\nLANGUAGE=pt_BR:pt\n' > "$r/etc/default/locale"
