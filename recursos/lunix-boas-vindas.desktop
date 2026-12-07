@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Bem-vindo ao Lunix OS
+Exec=/usr/local/bin/lunix-boas-vindas
+Icon=/usr/share/lunix/luna.png
+Terminal=false
+Categories=Utility;
