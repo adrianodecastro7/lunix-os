@@ -2,7 +2,7 @@
 set -eu
 [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] || exit 0
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-marker="$cfg/lunix-alpha5-aplicado"
+marker="$cfg/lunix-alpha6-aplicado"
 [[ ! -e "$marker" ]] || exit 0
 mkdir -p "$cfg"
 exec >> "$cfg/lunix-primeira-sessao.log" 2>&1
