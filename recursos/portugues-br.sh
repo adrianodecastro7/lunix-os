@@ -70,10 +70,12 @@ cat > "$r/usr/share/applications/lunix-openoffice.desktop" <<'EOF'
 Type=Application
 Name=Apache OpenOffice
 Exec=/opt/openoffice4/program/soffice %U
-Icon=libreoffice-startcenter
+Icon=/usr/share/pixmaps/lunix-openoffice.png
 Terminal=false
 Categories=Office;
 EOF
+icon=$(find "$r/opt/openoffice4" -type f -iname "*mainapp*.png" | sort | tail -1)
+if [[ -n "$icon" ]]; then install -Dm644 "$icon" "$r/usr/share/pixmaps/lunix-openoffice.png"; else sed -i "s|^Icon=.*|Icon=libreoffice-startcenter|" "$r/usr/share/applications/lunix-openoffice.desktop"; fi
 rm -rf "$r/tmp/lunix-office"
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
