@@ -33,6 +33,23 @@ printf '%s\n' 'deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.
 chroot "$r" apt-get update
 chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y brave-browser
 chroot "$r" dpkg-query -W brave-browser
+# Native third-party packages, pinned to upstream release and SHA256.
+install -d -m 755 "$r/tmp/lunix-debs"
+install_native() {
+  local name="$1" url="$2" sha="$3" dest="/tmp/lunix-debs/$1.deb"
+  curl -fLSs --retry 3 "$url" -o "$r$dest"
+  printf '%s  %s\n' "$sha" "$r$dest" | sha256sum -c -
+  [[ $(dpkg-deb -f "$r$dest" Architecture) == amd64 ]]
+  local pkg
+  pkg=$(dpkg-deb -f "$r$dest" Package)
+  chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends "$dest"
+  chroot "$r" dpkg-query -W "$pkg"
+  rm -f "$r$dest"
+}
+install_native localsend https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-linux-x86-64.deb f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66
+install_native artcraft-launcher https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-linux-x86_64.deb 091587854c1bf354e79a5fcb2c6b2426451d3e61d8f9522a05e1ed481d20268f
+install_native exifcleaner https://github.com/szTheory/exifcleaner/releases/download/v4.8.0/exifcleaner_4.8.0_amd64.deb d6d29e9c340c60535edadfae45f08deeb931b192d5c5a14bb9a4b679c76acd72
+rmdir "$r/tmp/lunix-debs"
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
 printf 'LANG=pt_BR.UTF-8\nLANGUAGE=pt_BR:pt\n' > "$r/etc/default/locale"
