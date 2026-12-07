@@ -1,21 +1,15 @@
 Aplicativo	Estratégia
 Brave	Repositório oficial; validar licença
-Google Chrome	DEB oficial; opcional
-FDM	Pacote oficial; opcional
-MailCraft	Experimental
-WhatsApp	Web oficial
+Google Chrome	DEB oficial; redistribuição a verificar
+FDM	DEB oficial; redistribuição a verificar
 Chrome Remote Desktop	DEB oficial; testar sessão
 Apache OpenOffice	Pacote oficial; validar redistribuição
-PDFCraft	Experimental
 Okular	APT
-PhotoCraft	Experimental
-TraceDraw	Experimental
 Gwenview	APT
 VLC	APT
-Mp3tag	Wine; testar
 Elisa	APT
 Dolphin	APT
-Filee	Experimental
+Filee	Linux x64; validar integração
 LocalSend	Flatpak ou pacote oficial
 Ark	APT
 Kate	APT
@@ -26,3 +20,4 @@ Discover	APT
 Konsole	APT
 KDE System Monitor	APT
 ExifCleaner	Pacote oficial; verificar manutenção
+ArtCraft Launcher	DEB nativo amd64; pré-instalação
