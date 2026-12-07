@@ -19,9 +19,10 @@ jobs:
           bash -n primeira-sessao.sh
           bash -n recursos/identidade.sh
           bash -n recursos/ajustes-alpha6.sh
+          bash -n recursos/auditar-recepcao.sh
           bash -n recursos/telas-sistema.sh
           bash -n recursos/portugues-br.sh
-          python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py
+          python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py recursos/lunix-boas-vindas.py
           bash -n testar-interface.sh
           bash -n recursos/lunix-apps.sh
       - name: Construir ISO
