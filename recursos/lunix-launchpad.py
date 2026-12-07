@@ -35,7 +35,7 @@ class Launcher(QWidget):
             if not isinstance(self.folders,dict): self.folders={}
         except (OSError,ValueError,AttributeError): self.order=[];self.folders={}
         self.folder=None
-        self.apps={a.get_id():a for a in Gio.AppInfo.get_all() if a.get_id() and a.should_show() and a.get_id()!="lunix-launchpad.desktop"}
+        self.apps={a.get_id():a for a in Gio.AppInfo.get_all() if a.get_id() and a.should_show() and a.get_id() not in ("lunix-launchpad.desktop","lunix-catalogo.desktop","lunix-browser.desktop") and "firefox" not in a.get_id().casefold()}
         installers=[i for i,a in self.apps.items() if "lunix os 1.0" in a.get_display_name().casefold() and ("instalar" in a.get_display_name().casefold() or "install" in a.get_display_name().casefold())]
         if len(installers)>1:
             keep=next((i for i in installers if self.apps[i].get_display_name().startswith("Instalar")),installers[0])
@@ -46,7 +46,8 @@ class Launcher(QWidget):
         self.ids+=sorted(set(self.apps)-set(self.ids),key=lambda i:self.apps[i].get_display_name().casefold())
         self.folders={k:[i for i in v if i in self.apps] for k,v in self.folders.items() if isinstance(k,str) and isinstance(v,list)}
         if not self.state.exists():
-            preferred=("brave","chrome","fdm","artcraft","remotedesktop","openoffice","okular","gwenview","vlc","elisa","dolphin","filee","localsend","ark","kate","kcalc","spectacle","timeshift","discover","konsole","plasma-systemmonitor","exifcleaner","lunix-apps","lunix-catalogo","lunix-about","firefox")
+            preferred=("brave","remotedesktop","chrome","fdm","openoffice","artcraft","okular","kate","gwenview","exifcleaner","vlc","elisa","dolphin","filee","localsend","ark","kcalc","spectacle","timeshift","discover","konsole","plasma-systemmonitor","lunix-apps","lunix-about")
+            self.ids.sort(key=lambda i:next((n for n,p in enumerate(preferred) if p in i.casefold()),len(preferred)))
             extras=[i for i in self.ids if not any(p in i.casefold() for p in preferred)]
             if extras:self.folders["Sistema"]=extras
         self.page=0
@@ -104,7 +105,7 @@ class Launcher(QWidget):
         if q:return [i for i in self.ids if q in (self.display_name(i)+" "+self.apps[i].get_display_name()+" "+i).casefold()]
         if self.folder is not None:return self.folders.get(self.folder,[])
         grouped={i for v in self.folders.values() for i in v}
-        return ["folder:"+k for k in sorted(self.folders,key=str.casefold)]+[i for i in self.ids if i not in grouped]
+        return [i for i in self.ids if i not in grouped]+["folder:"+k for k in sorted(self.folders,key=str.casefold)]
     def changed(self): self.page=0;self.render()
     def move(self,d):
         self.page=max(0,min(self.page+d,max(0,(len(self.filtered())-1)//self.perpage)));self.render()
