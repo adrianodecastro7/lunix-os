@@ -49,6 +49,10 @@ sudo install -Dm755 recursos/lunix-boas-vindas.py "$r/usr/local/bin/lunix-boas-v
 sudo install -Dm644 recursos/lunix-boas-vindas.desktop "$r/usr/share/applications/lunix-boas-vindas.desktop"
 sudo bash recursos/auditar-recepcao.sh "$r" > dist/recepcao-auditoria.txt
 sudo bash recursos/portugues-br.sh "$r"
+sudo test -s "$r/etc/apparmor.d/brave"
+sudo install -Dm644 recursos/lunix-brave-profile.service "$r/etc/systemd/system/lunix-brave-profile.service"
+sudo mkdir -p "$r/etc/systemd/system/multi-user.target.wants"
+sudo ln -sfn ../lunix-brave-profile.service "$r/etc/systemd/system/multi-user.target.wants/lunix-brave-profile.service"
 sudo chroot "$r" /usr/bin/python3 -c "from PyQt5 import QtWidgets; from gi.repository import Gio"
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen /usr/bin/python3 -c "from PyQt5.QtWidgets import QApplication; a=QApplication([]); print('Qt OK')"
 sudo test -s "$r/usr/share/lunix/wallpaper.jpg"
@@ -88,7 +92,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha6_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha7_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
