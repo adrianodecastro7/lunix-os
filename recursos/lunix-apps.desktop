@@ -2,7 +2,7 @@
 Type=Application
 Name=Central de aplicativos Lunix
 Comment=Instalar aplicativos selecionados após a instalação do sistema
-Exec=/usr/local/bin/lunix-apps
+Exec=/usr/local/bin/lunix-central
 Icon=system-software-install
-Terminal=true
+Terminal=false
 Categories=System;
