@@ -5,7 +5,7 @@ echo 'Este assistente instala programas dos repositórios Ubuntu e, opcionalment
 read -r -p 'Continuar? [s/N] ' answer
 [[ "$answer" =~ ^[sS]$ ]] || exit 0
 sudo apt-get update
-sudo apt-get install --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
+sudo apt-get install --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
 read -r -p 'Instalar Brave pelo repositório oficial? [s/N] ' answer
 if [[ "$answer" =~ ^[sS]$ ]]; then
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
