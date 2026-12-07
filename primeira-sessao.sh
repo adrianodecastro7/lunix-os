@@ -2,7 +2,7 @@
 set -eu
 [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] || exit 0
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-marker="$cfg/lunix-alpha7-aplicado"
+marker="$cfg/lunix-alpha8-aplicado"
 [[ ! -e "$marker" ]] || exit 0
 mkdir -p "$cfg"
 exec >> "$cfg/lunix-primeira-sessao.log" 2>&1
@@ -36,5 +36,6 @@ fi
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
 kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
 qdbus org.kde.KWin /KWin reconfigure || true
+if [[ ! -e "$HOME/.face.icon" ]]; then install -m 644 /usr/share/lunix/luna.png "$HOME/.face.icon"; fi
 touch "$marker"
 /usr/local/bin/lunix-boas-vindas &
