@@ -1,67 +1,115 @@
 #!/usr/bin/python3
-import sys, subprocess, html
+import sys, subprocess
 from pathlib import Path
-from PyQt5.QtCore import Qt,QProcess,QUrl
-from PyQt5.QtWidgets import QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QPlainTextEdit,QMessageBox,QTextBrowser,QDialog,QLineEdit
-from PyQt5.QtGui import QIcon
-app=QApplication(sys.argv)
-w=QWidget();w.setWindowTitle("Central de aplicativos Lunix");w.resize(760,530)
-w.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:15px} QPushButton{background:#343c48;padding:12px;border-radius:8px} QPushButton:disabled{color:#888} QPlainTextEdit{background:#11151b;border:1px solid #555}")
-v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24)
-title=QLabel("Central de aplicativos Lunix");title.setStyleSheet("font-size:25px;font-weight:bold");v.addWidget(title)
+from PyQt5.QtCore import QProcess, QUrl, Qt
+from PyQt5.QtGui import QIcon, QDesktopServices
+from PyQt5.QtWidgets import (QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel,
+ QPushButton,QPlainTextEdit,QMessageBox,QLineEdit,QComboBox,QScrollArea)
+from gi.repository import Gio
+# name, description, package, desktop entry hint, supported install mode, official URL
+APPS=[
+("Brave","Navegador principal","brave-browser","brave-browser","brave",""),
+("Google Chrome","Navegador complementar","google-chrome-stable","google-chrome","chrome",""),
+("Chrome Remote Desktop","Acesso remoto","chrome-remote-desktop","","remote","https://remotedesktop.google.com/"),
+("Free Download Manager","Gerenciador de downloads","freedownloadmanager","freedownloadmanager","fdm",""),
+("Apache OpenOffice","Suíte de escritório","openoffice","lunix-openoffice","",""),
+("ArtCraft Launcher","Suíte de criação","artcraft-launcher","artcraft","",""),
+("Okular","Leitor de PDF","okular","org.kde.okular","",""),
+("Gwenview","Visualizador de imagens","gwenview","org.kde.gwenview","",""),
+("ExifCleaner","Limpeza de metadados","exifcleaner","exifcleaner","",""),
+("VLC","Reprodutor multimídia","vlc","vlc","",""),
+("Elisa","Música","elisa","org.kde.elisa","",""),
+("Dolphin","Arquivos","dolphin","org.kde.dolphin","",""),
+("Filee","Gerenciamento de arquivos","","filee","","https://filee.sh/"),
+("LocalSend","Compartilhamento local","localsend","localsend","",""),
+("Ark","Arquivos compactados","ark","org.kde.ark","",""),
+("Kate","Editor de textos","kate","org.kde.kate","",""),
+("KCalc","Calculadora","kcalc","org.kde.kcalc","",""),
+("Spectacle","Captura de tela","kde-spectacle","org.kde.spectacle","",""),
+("Timeshift","Restauração do sistema","timeshift","timeshift","",""),
+("Discover","Loja de aplicativos","plasma-discover","org.kde.discover","",""),
+("Konsole","Terminal","konsole","org.kde.konsole","",""),
+("KDE System Monitor","Monitor do sistema","plasma-systemmonitor","org.kde.plasma-systemmonitor","","")]
 def is_live():
-    try:
-        return any(x=="boot=casper" or x.startswith("BOOT_IMAGE=/casper/") for x in Path("/proc/cmdline").read_text().split())
-    except OSError:
-        return True  # fail closed in an offline image or inaccessible procfs
-live=is_live()
-status=QLabel("Sessão de demonstração: instale o sistema para adicionar pacotes." if live else "Selecione uma opção. A instalação poderá solicitar sua senha.");status.setWordWrap(True);v.addWidget(status)
-log=QPlainTextEdit();log.setReadOnly(True)
-proc=QProcess(w);proc.setProcessChannelMode(QProcess.MergedChannels)
-buttons=[]
-packages={"essenciais":"vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor".split(),"brave":["brave-browser"],"chrome":["google-chrome-stable"],"fdm":["freedownloadmanager"],"remote":["chrome-remote-desktop"]}
-def installed(mode):
-    p=subprocess.run(["dpkg-query","-W","-f=${db:Status-Status}\\n",*packages[mode]],capture_output=True,text=True)
-    return p.returncode==0 and p.stdout.splitlines()==["installed"]*len(packages[mode])
-def refresh_buttons():
-    for b in buttons:
-        present=installed(b.property("mode"))
-        b.setText(b.property("label")+(" — Instalado" if present else ""))
-        b.setEnabled(not live and not present)
-def start(args):
-    if proc.state()!=QProcess.NotRunning:return
-    if QMessageBox.question(w,"Confirmar instalação","Instalar os aplicativos selecionados? É necessária conexão com a internet.")!=QMessageBox.Yes:return
-    for b in buttons:b.setEnabled(False)
-    log.clear();status.setText("Instalação em andamento…")
-    proc.start("/usr/bin/pkexec",args)
-def finished(code,state):
-    status.setText("Instalação concluída." if code==0 and state==QProcess.NormalExit else "Instalação interrompida ou com erro. Consulte o registro.")
-    refresh_buttons()
-def failure(error):
-    status.setText("Não foi possível iniciar a instalação.")
-    refresh_buttons()
-proc.readyReadStandardOutput.connect(lambda:log.appendPlainText(bytes(proc.readAllStandardOutput()).decode(errors="replace").rstrip()))
-proc.finished.connect(finished);proc.errorOccurred.connect(failure)
-for label,mode in [("Instalar aplicativos essenciais do Ubuntu","essenciais"),("Instalar Brave","brave"),("Instalar Google Chrome","chrome"),("Instalar Free Download Manager","fdm"),("Instalar Chrome Remote Desktop","remote")]:
-    b=QPushButton(label);b.setEnabled(not live);b.clicked.connect(lambda checked=False,m=mode:start(["/usr/local/libexec/lunix-instalar",m]));b.setProperty("mode",mode);b.setProperty("label",label);buttons.append(b);v.addWidget(b)
-refresh_buttons()
-def catalog():
-    d=QDialog(w);d.setWindowTitle("Catálogo Lunix");d.resize(850,620)
-    layout=QVBoxLayout(d)
-    q=QLineEdit();q.setPlaceholderText("Pesquisar aplicativos");layout.addWidget(q)
-    view=QTextBrowser();view.setOpenExternalLinks(True);layout.addWidget(view)
-    import re
-    raw=Path("/usr/share/lunix/catalogo.html").read_text()
-    articles=re.findall(r"<article>.*?</article>",raw,re.S)
-    def refresh():
-        matches=[a for a in articles if q.text().casefold() in re.sub("<[^>]+>"," ",a).casefold()]
-        view.setHtml("<style>body{color:#eee}a{color:#ffc078}h2{font-size:18px}</style><h1>Aplicativos complementares</h1><p>Consulte os requisitos e a procedência antes de instalar.</p>"+"<hr>".join(matches))
-    q.textChanged.connect(refresh);refresh();d.exec_()
-b=QPushButton("Filee — página oficial de instalação");b.clicked.connect(lambda:subprocess.Popen(["xdg-open","https://filee.sh/"]));v.addWidget(b)
-b=QPushButton("Catálogo de aplicativos complementares");b.clicked.connect(catalog);v.addWidget(b)
-if "--catalogo" in sys.argv:
-    catalog();sys.exit(0)
-v.addWidget(log,1)
+    try:return any(x=="boot=casper" or x.startswith("BOOT_IMAGE=/casper/") for x in Path("/proc/cmdline").read_text().split())
+    except OSError:return True
+class Central(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Central de Aplicativos Lunix")
+        self.setWindowIcon(QIcon.fromTheme("system-software-install"))
+        self.resize(850,650);self.live=is_live()
+        self.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:14px} QLineEdit,QComboBox{background:#303640;padding:9px;border:1px solid #545b65;border-radius:6px} QPushButton{background:#bd895a;color:#191d24;padding:8px 16px;border-radius:6px} QPushButton:disabled{background:#303640;color:#999} QPlainTextEdit{background:#11151b}")
+        v=QVBoxLayout(self);v.setContentsMargins(24,20,24,20)
+        title=QLabel("Central de Aplicativos");title.setStyleSheet("font-size:26px;font-weight:bold");v.addWidget(title)
+        self.status=QLabel("Sessão Live — instalações disponíveis após instalar o Lunix." if self.live else "Gerencie os aplicativos do seu Lunix OS.");self.status.setWordWrap(True);v.addWidget(self.status)
+        h=QHBoxLayout();self.search=QLineEdit();self.search.setPlaceholderText("Pesquisar aplicativos");h.addWidget(self.search,1)
+        self.filter=QComboBox();self.filter.addItems(["Todos","Instalados","Disponíveis"]);h.addWidget(self.filter);v.addLayout(h)
+        self.scroll=QScrollArea();self.scroll.setWidgetResizable(True);v.addWidget(self.scroll,1)
+        self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(130);self.log.hide();v.addWidget(self.log)
+        self.proc=QProcess(self);self.proc.setProcessChannelMode(QProcess.MergedChannels)
+        self.proc.readyReadStandardOutput.connect(lambda:self.log.appendPlainText(bytes(self.proc.readAllStandardOutput()).decode(errors="replace").rstrip()))
+        self.proc.finished.connect(self.finished);self.proc.errorOccurred.connect(self.failure)
+        self.search.textChanged.connect(self.render);self.filter.currentIndexChanged.connect(self.render)
+        self.refresh()
+    def refresh(self):
+        p=subprocess.run(["dpkg-query","-W","-f=${Package}\\t${db:Status-Status}\\n"],capture_output=True,text=True)
+        self.packages={s.split("\t")[0] for s in p.stdout.splitlines() if s.endswith("\tinstalled")}
+        self.entries={a.get_id():a for a in Gio.AppInfo.get_all() if a.get_id()}
+        self.render()
+    def entry(self,hint):
+        if not hint:return None
+        return self.entries.get(hint+".desktop") or next((a for k,a in self.entries.items() if hint.casefold() in k.casefold()),None)
+    def render(self,*args):
+        panel=QWidget();v=QVBoxLayout(panel);v.setSpacing(8)
+        q=self.search.text().casefold()
+        for name,desc,pkg,hint,mode,url in APPS:
+            a=self.entry(hint);present=pkg in self.packages or a is not None
+            if q not in (name+" "+desc).casefold():continue
+            if self.filter.currentIndex()==1 and not present:continue
+            if self.filter.currentIndex()==2 and present:continue
+            row=QHBoxLayout()
+            icon=QIcon.fromTheme("application-x-executable")
+            if a:
+                gi=a.get_icon()
+                if gi and hasattr(gi,"get_names"):
+                    for n in gi.get_names():
+                        candidate=QIcon.fromTheme(n)
+                        if not candidate.isNull():icon=candidate;break
+                elif gi and hasattr(gi,"get_file"):icon=QIcon(gi.get_file().get_path() or "")
+            image=QLabel();image.setPixmap(icon.pixmap(40,40));row.addWidget(image)
+            label=QLabel(name+"\n"+desc);label.setWordWrap(True);row.addWidget(label,1)
+            state=QLabel("Instalado" if present else "Disponível");state.setStyleSheet("color:#91c9a0" if present else "color:#bd895a");row.addWidget(state)
+            b=QPushButton("Abrir" if present and a else "Configurar" if present and url else "Instalar" if mode and not present else "Página oficial" if url else "Incluído na ISO" if not present else "Instalado")
+            if present and a:b.clicked.connect(lambda _,app=a:self.launch(app))
+            elif url and (present or not mode):b.clicked.connect(lambda _,u=url:QDesktopServices.openUrl(QUrl(u)))
+            elif mode and not present:
+                b.clicked.connect(lambda _,m=mode,n=name:self.start(m,n));b.setEnabled(not self.live and self.proc.state()==QProcess.NotRunning)
+            else:b.setEnabled(False)
+            row.addWidget(b);v.addLayout(row)
+        v.addStretch();self.scroll.setWidget(panel)
+    def launch(self,a):
+        try:a.launch([],None)
+        except Exception as e:QMessageBox.warning(self,"Não foi possível abrir",str(e))
+    def start(self,mode,name):
+        if self.live or self.proc.state()!=QProcess.NotRunning:return
+        if QMessageBox.question(self,"Confirmar instalação","Baixar e instalar "+name+" da fonte oficial?")!=QMessageBox.Yes:return
+        self.log.clear();self.log.show();self.status.setText("Instalação em andamento…")
+        self.proc.start("/usr/bin/pkexec",["/usr/local/libexec/lunix-instalar",mode]);self.render()
+    def finished(self,code,state):
+        self.status.setText("Instalação concluída." if code==0 and state==QProcess.NormalExit else "Instalação interrompida ou com erro. Consulte o registro.");self.refresh()
+    def failure(self,error):
+        self.status.setText("Não foi possível iniciar a instalação.");self.refresh()
+    def closeEvent(self,e):
+        if self.proc.state()!=QProcess.NotRunning:
+            QMessageBox.information(self,"Instalação em andamento","Aguarde a conclusão antes de fechar.");e.ignore()
+        else:e.accept()
+app=QApplication(sys.argv)
+QIcon.setThemeName("breeze-dark")
+w=Central();w.show()
 if "--self-test" in sys.argv:
-    w.show();app.processEvents();assert len(buttons)==5;w.close();sys.exit(0)
-w.show();sys.exit(app.exec_())
+    app.processEvents();assert len(APPS)==22
+    assert w.scroll.widget().layout().count()==23
+    w.search.setText("Brave");app.processEvents();assert w.scroll.widget().layout().count()==2
+    print("Central: inventário, filtros e pesquisa OK");w.close();sys.exit(0)
+sys.exit(app.exec_())
