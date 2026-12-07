@@ -36,3 +36,13 @@ jobs:
           path: dist/
           compression-level: 0
           retention-days: 7
+      - name: Disponibilizar diagnóstico em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunix-Alpha7-diagnostico
+          path: |
+            dist/*.txt
+            dist/*.tsv
+          if-no-files-found: ignore
+          retention-days: 7
