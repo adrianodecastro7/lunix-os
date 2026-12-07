@@ -9,7 +9,12 @@ w=QWidget();w.setWindowTitle("Central de aplicativos Lunix");w.resize(760,530)
 w.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:15px} QPushButton{background:#343c48;padding:12px;border-radius:8px} QPushButton:disabled{color:#888} QPlainTextEdit{background:#11151b;border:1px solid #555}")
 v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24)
 title=QLabel("Central de aplicativos Lunix");title.setStyleSheet("font-size:25px;font-weight:bold");v.addWidget(title)
-live=any(x=="boot=casper" or x.startswith("BOOT_IMAGE=/casper/") for x in Path("/proc/cmdline").read_text().split())
+def is_live():
+    try:
+        return any(x=="boot=casper" or x.startswith("BOOT_IMAGE=/casper/") for x in Path("/proc/cmdline").read_text().split())
+    except OSError:
+        return True  # fail closed in an offline image or inaccessible procfs
+live=is_live()
 status=QLabel("Sessão de demonstração: instale o sistema para adicionar pacotes." if live else "Selecione uma opção. A instalação poderá solicitar sua senha.");status.setWordWrap(True);v.addWidget(status)
 log=QPlainTextEdit();log.setReadOnly(True)
 proc=QProcess(w);proc.setProcessChannelMode(QProcess.MergedChannels)
