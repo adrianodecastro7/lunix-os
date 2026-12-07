@@ -12,7 +12,7 @@ if [[ -d "$src" ]]; then
     sed -i 's/^Name=.*/Name=Lunix OS/;s/^Name\[pt_BR\]=.*/Name[pt_BR]=Lunix OS/' "$dst/metadata.desktop"
   fi
   install -d "$r/etc/sddm.conf.d"
-  printf '[Theme]\nCurrent=lunix\n' > "$r/etc/sddm.conf.d/90-lunix.conf"
+  printf '[Theme]\nCurrent=lunix\n' > "$r/etc/sddm.conf.d/99-lunix.conf"
 else
   echo 'AVISO: Breeze não localizado; mantendo tema SDDM original.'
 fi
@@ -45,3 +45,34 @@ fun refresh_callback () {
 Plymouth.SetRefreshFunction(refresh_callback);
 EOF
 cp "$r/usr/share/lunix/luna.png" "$p/logo.png"
+
+# Configure original Kubuntu wallpaper package paths to prevent the stock image
+# flashing before the first-session layout is applied. Preserve package metadata.
+python3 - "$r" <<'PY'
+from pathlib import Path
+import sys, shutil
+r=Path(sys.argv[1])
+for p in (r/'usr/share/wallpapers').glob('Kubuntu*'):
+    if not p.is_dir(): continue
+    for img in p.glob('contents/images*/*'):
+        if img.is_file() and not img.is_symlink() and img.suffix.lower() in ('.jpg','.jpeg','.png'):
+            # Qt detects image format from content. Keep the original path.
+            shutil.copyfile(r/'usr/share/lunix/wallpaper.jpg',img)
+            print('Wallpaper padrão Lunix:',img.relative_to(r))
+PY
+# Set the SDDM selection even if upstream created /etc/sddm.conf.
+if [[ -d "$dst" && -f "$r/etc/sddm.conf" ]]; then
+  python3 - "$r/etc/sddm.conf" <<'PY'
+import sys,configparser
+from pathlib import Path
+p=Path(sys.argv[1])
+c=configparser.ConfigParser(interpolation=None,strict=False)
+c.optionxform=str
+c.read(p)
+if not c.has_section('Theme'):c.add_section('Theme')
+c.set('Theme','Current','lunix')
+with p.open('w') as f:c.write(f,space_around_delimiters=False)
+PY
+fi
+install -Dm644 "$r/usr/share/lunix/luna.png" "$r/etc/skel/.face.icon"
+install -Dm644 "$r/usr/share/lunix/luna.png" "$r/usr/share/sddm/faces/lunix.face.icon"
