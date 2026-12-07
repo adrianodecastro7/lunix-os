@@ -2,7 +2,7 @@
 Type=Application
 Name=Catálogo Lunix
 Comment=Fontes oficiais dos aplicativos complementares
-Exec=xdg-open /usr/share/lunix/catalogo.html
+Exec=/usr/local/bin/lunix-central --catalogo
 Icon=system-software-install
 Categories=System;
 Terminal=false
