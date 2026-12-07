@@ -96,9 +96,12 @@ class Launcher(QWidget):
         if not self.bg.isNull():
             p.drawPixmap((self.width()-self.bg.width())//2,(self.height()-self.bg.height())//2,self.bg)
             p.fillRect(self.rect(),QColor(10,14,20,180))
+    def display_name(self,i):
+        names={"org.kde.dolphin.desktop":"Arquivos","org.kde.gwenview.desktop":"Visualizador de imagens","org.kde.elisa.desktop":"Música","org.kde.ark.desktop":"Arquivos compactados","org.kde.kate.desktop":"Editor de textos","org.kde.kcalc.desktop":"Calculadora","org.kde.konsole.desktop":"Terminal","org.kde.okular.desktop":"Leitor de PDF","org.kde.spectacle.desktop":"Captura de tela","org.kde.discover.desktop":"Loja de aplicativos","org.kde.plasma-systemmonitor.desktop":"Monitor do sistema","brave-browser.desktop":"Brave","vlc.desktop":"VLC","timeshift-gtk.desktop":"Restauração do sistema"}
+        return names.get(i,self.apps[i].get_display_name())
     def filtered(self):
         q=self.search.text().casefold().strip()
-        if q:return [i for i in self.ids if q in (self.apps[i].get_display_name()+" "+i).casefold()]
+        if q:return [i for i in self.ids if q in (self.display_name(i)+" "+self.apps[i].get_display_name()+" "+i).casefold()]
         if self.folder is not None:return self.folders.get(self.folder,[])
         grouped={i for v in self.folders.values() for i in v}
         return ["folder:"+k for k in sorted(self.folders,key=str.casefold)]+[i for i in self.ids if i not in grouped]
@@ -119,7 +122,7 @@ class Launcher(QWidget):
                 elif hasattr(icon,"get_file"):q=QIcon(icon.get_file().get_path() or "")
             if q.isNull():q=QIcon.fromTheme("application-x-executable")
             if q.isNull():q=self.style().standardIcon(QStyle.SP_FileIcon)
-            item=QListWidgetItem(q,a.get_display_name());item.setData(Qt.UserRole,i);self.grid.addItem(item)
+            item=QListWidgetItem(q,self.display_name(i));item.setData(Qt.UserRole,i);self.grid.addItem(item)
         self.back.setVisible(self.folder is not None)
         pages=max(1,(len(ids)+self.perpage-1)//self.perpage)
         while self.dots.count():
