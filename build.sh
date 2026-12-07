@@ -48,8 +48,17 @@ sudo bash recursos/ajustes-alpha6.sh "$r"
 sudo install -Dm755 recursos/lunix-boas-vindas.py "$r/usr/local/bin/lunix-boas-vindas"
 sudo install -Dm644 recursos/lunix-boas-vindas.desktop "$r/usr/share/applications/lunix-boas-vindas.desktop"
 sudo bash recursos/auditar-recepcao.sh "$r" > dist/recepcao-auditoria.txt
+sudo chroot "$r" dpkg-query -W kubuntu-installer-prompt >> dist/recepcao-auditoria.txt || true
+sudo find "$r/usr/share/plymouth/themes" -maxdepth 2 -name "*.plymouth" -printf "%P\n" > dist/plymouth-auditoria.txt
+ls -lh "$work/media/casper/" >> dist/plymouth-auditoria.txt
 sudo bash recursos/portugues-br.sh "$r"
 sudo test -s "$r/etc/apparmor.d/brave"
+sudo test -x "$r/opt/ExifCleaner/exifcleaner"
+sudo install -Dm644 recursos/lunix-exifcleaner.apparmor "$r/etc/apparmor.d/lunix-exifcleaner"
+sudo chroot "$r" /usr/sbin/apparmor_parser -Q -T -K /etc/apparmor.d/lunix-exifcleaner
+sudo install -Dm644 recursos/lunix-exifcleaner.service "$r/etc/systemd/system/lunix-exifcleaner.service"
+sudo mkdir -p "$r/etc/systemd/system/multi-user.target.wants"
+sudo ln -sfn ../lunix-exifcleaner.service "$r/etc/systemd/system/multi-user.target.wants/lunix-exifcleaner.service"
 sudo install -Dm644 recursos/lunix-brave-profile.service "$r/etc/systemd/system/lunix-brave-profile.service"
 sudo mkdir -p "$r/etc/systemd/system/multi-user.target.wants"
 sudo ln -sfn ../lunix-brave-profile.service "$r/etc/systemd/system/multi-user.target.wants/lunix-brave-profile.service"
@@ -95,7 +104,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha7_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha8.1_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
