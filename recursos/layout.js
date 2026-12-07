@@ -28,7 +28,7 @@ try {
     if (typeof dock.floating !== "undefined") dock.floating = true;
     var tasks = add(dock, "org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", ["applications:lunix-launchpad.desktop", "applications:org.kde.dolphin.desktop", "applications:lunix-browser.desktop", "applications:systemsettings.desktop", "applications:lunix-apps.desktop"]);
+    tasks.writeConfig("launchers", ["applications:lunix-launchpad.desktop", "applications:org.kde.dolphin.desktop", "applications:brave-browser.desktop", "applications:systemsettings.desktop", "applications:lunix-apps.desktop"]);
     add(dock, "org.kde.plasma.trash");
     for (var i=0;i<old.length;i++) old[i].remove();
     // Folder View: arrange the existing desktop files in vertical columns.
