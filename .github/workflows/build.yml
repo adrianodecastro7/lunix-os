@@ -1,4 +1,4 @@
-name: Construir Lunix Alpha 5
+name: Construir Lunix Alpha 6
 on:
   workflow_dispatch:
 permissions:
@@ -18,6 +18,7 @@ jobs:
           bash -n build.sh
           bash -n primeira-sessao.sh
           bash -n recursos/identidade.sh
+          bash -n recursos/ajustes-alpha6.sh
           bash -n recursos/telas-sistema.sh
           bash -n recursos/portugues-br.sh
           python3 -m py_compile recursos/personalizar-grub.py recursos/lunix-launchpad.py
@@ -28,7 +29,7 @@ jobs:
       - name: Disponibilizar partes
         uses: actions/upload-artifact@v4
         with:
-          name: Lunix-Alpha5
+          name: Lunix-Alpha6
           path: dist/
           compression-level: 0
           retention-days: 7
