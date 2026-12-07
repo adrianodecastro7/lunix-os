@@ -18,6 +18,7 @@ kwriteconfig5 --file kxkbrc --group Layout --key Use true
 kwriteconfig5 --file kxkbrc --group Layout --key LayoutList br
 if [[ ${XDG_SESSION_TYPE:-} == x11 ]]; then setxkbmap -model abnt2 br || true; fi
 plasma-apply-wallpaperimage /usr/share/lunix/wallpaper.jpg || true
+if command -v brave-browser >/dev/null; then xdg-settings set default-web-browser brave-browser.desktop || true; fi
 if grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then
   qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /usr/share/lunix/layout.js)"
 fi
