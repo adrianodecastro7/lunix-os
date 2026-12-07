@@ -31,7 +31,7 @@ curl -fLSs --retry 3 https://brave-browser-apt-release.s3.brave.com/brave-browse
 chmod 644 "$r/usr/share/keyrings/brave-browser-archive-keyring.gpg"
 printf '%s\n' 'deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main' > "$r/etc/apt/sources.list.d/brave-browser-release.list"
 chroot "$r" apt-get update
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y brave-browser
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y brave-browser
 chroot "$r" dpkg-query -W brave-browser
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
@@ -46,4 +46,4 @@ if [[ -f "$r/usr/share/zoneinfo/America/Sao_Paulo" ]]; then
   printf 'America/Sao_Paulo\n' > "$r/etc/timezone"
 fi
 chroot "$r" dpkg-query -W language-pack-pt language-pack-kde-pt language-pack-gnome-pt
-find "$r/usr/share/locale/pt_BR" -name '*.mo' -print | head -n 30 || true
+find "$r/usr/share/locale/pt_BR" -name '*.mo' -print | sed -n '1,30p'
