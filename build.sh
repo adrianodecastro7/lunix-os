@@ -31,6 +31,8 @@ sudo install -Dm644 recursos/wallpaper.jpg "$r/usr/share/lunix/wallpaper.jpg"
 sudo install -Dm644 recursos/luna.png "$r/usr/share/lunix/luna.png"
 sudo install -Dm644 recursos/luna.png "$r/usr/share/pixmaps/lunix.png"
 sudo install -Dm755 recursos/lunix-apps.sh "$r/usr/local/bin/lunix-apps"
+sudo install -Dm755 recursos/lunix-central.py "$r/usr/local/bin/lunix-central"
+sudo install -Dm755 recursos/lunix-instalar.sh "$r/usr/local/libexec/lunix-instalar"
 sudo install -Dm644 recursos/lunix-apps.desktop "$r/usr/share/applications/lunix-apps.desktop"
 sudo install -Dm644 recursos/ALPHA3.md "$r/usr/share/lunix/ALPHA3.md"
 sudo bash recursos/telas-sistema.sh "$r"
@@ -54,6 +56,7 @@ sudo test -s "$r/usr/share/lunix/luna.png"
 sudo test -x "$r/usr/local/bin/lunix-launchpad"
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp XDG_CONFIG_HOME=/tmp/lunix-test XDG_CURRENT_DESKTOP=KDE /usr/local/bin/lunix-launchpad --self-test
 sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp /usr/local/bin/lunix-boas-vindas --self-test
+sudo chroot "$r" env QT_QPA_PLATFORM=offscreen HOME=/tmp /usr/local/bin/lunix-central --self-test
 if [[ -f "$work/media/casper/filesystem.manifest" ]]; then
   sudo chroot "$r" dpkg-query -W -f='${Package} ${Version}\n' > "$work/filesystem.manifest"
 fi
