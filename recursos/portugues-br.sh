@@ -21,7 +21,7 @@ cp -L /etc/resolv.conf "$r/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"
 chmod 755 "$r/usr/sbin/policy-rc.d"
 chroot "$r" apt-get update
-chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi
+chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends language-pack-pt language-pack-kde-pt language-pack-gnome-pt python3-pyqt5 python3-gi curl ca-certificates
 # Install approved Ubuntu-native applications into the image itself.
 chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak
 chroot "$r" dpkg-query -W vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor
@@ -76,6 +76,14 @@ Categories=Office;
 EOF
 icon=$(find "$r/opt/openoffice4" -type f -iname "*mainapp*.png" | sort | tail -1)
 if [[ -n "$icon" ]]; then install -Dm644 "$icon" "$r/usr/share/pixmaps/lunix-openoffice.png"; else sed -i "s|^Icon=.*|Icon=libreoffice-startcenter|" "$r/usr/share/applications/lunix-openoffice.desktop"; fi
+# Preserve explicit package selection and local DEBs for offline repair if the installer removes Office.
+install -d "$r/usr/share/lunix/office-debs"
+for deb in "${office_debs[@]}"; do install -m644 "$deb" "$r/usr/share/lunix/office-debs/$(basename "$deb")"; done
+cp "$r/usr/share/applications/lunix-openoffice.desktop" "$r/usr/share/lunix/office.desktop"
+office_pkgs=()
+for deb in "${office_debs[@]}"; do office_pkgs+=("$(dpkg-deb -f "$deb" Package)"); done
+chroot "$r" apt-mark manual curl ca-certificates "${office_pkgs[@]}"
+chroot "$r" /usr/bin/curl --version
 rm -rf "$r/tmp/lunix-office"
 chroot "$r" apt-get clean
 install -d "$r/etc/default" "$r/etc/skel/.config"
