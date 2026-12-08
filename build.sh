@@ -55,6 +55,8 @@ sudo bash recursos/portugues-br.sh "$r"
 sudo test -x "$r/usr/bin/curl"
 sudo test -x "$r/opt/openoffice4/program/soffice"
 sudo test -s "$r/usr/share/lunix/office.desktop"
+sudo chroot "$r" dpkg-query -W lunix-office-integration curl
+(cd "$r/usr/share/lunix/office-debs"; sha256sum -c SHA256SUMS)
 sudo grep -RniE "autoremove|manifest|openoffice|remove.*package" "$r/etc/calamares" > dist/retencao-pacotes.txt || true
 sudo test -s "$r/etc/apparmor.d/brave"
 sudo test -x "$r/opt/ExifCleaner/exifcleaner"
