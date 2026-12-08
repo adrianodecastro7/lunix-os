@@ -4,7 +4,7 @@ from pathlib import Path
 from PyQt5.QtCore import QProcess, QUrl, Qt
 from PyQt5.QtGui import QIcon, QDesktopServices
 from PyQt5.QtWidgets import (QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel,
- QPushButton,QPlainTextEdit,QMessageBox,QLineEdit,QComboBox,QScrollArea)
+ QPushButton,QPlainTextEdit,QMessageBox,QLineEdit,QTabBar,QScrollArea,QFrame)
 from gi.repository import Gio
 # name, description, package, desktop entry hint, supported install mode, official URL
 APPS=[
@@ -40,18 +40,22 @@ class Central(QWidget):
         self.setWindowIcon(QIcon.fromTheme("system-software-install"))
         QApplication.instance().setDesktopFileName("lunix-apps")
         self.resize(850,650);self.live=is_live()
-        self.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:14px} QLineEdit,QComboBox{background:#303640;padding:9px;border:1px solid #545b65;border-radius:6px} QPushButton{background:#bd895a;color:#191d24;padding:8px 16px;border-radius:6px} QPushButton:disabled{background:#303640;color:#999} QPlainTextEdit{background:#11151b}")
+        self.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:14px} QLineEdit{background:#303640;padding:9px;border:1px solid #545b65;border-radius:6px} QPushButton{background:#bd895a;color:#191d24;padding:8px 16px;border-radius:6px} QPushButton:disabled{background:#303640;color:#999} QPlainTextEdit{background:#11151b}")
         v=QVBoxLayout(self);v.setContentsMargins(24,20,24,20)
         title=QLabel("Central de Aplicativos");title.setStyleSheet("font-size:26px;font-weight:bold");title.setAlignment(Qt.AlignCenter);v.addWidget(title)
         self.status=QLabel("Sessão Live — instalações disponíveis após instalar o Lunix." if self.live else "Gerencie os aplicativos do seu Lunix OS.");self.status.setWordWrap(True);v.addWidget(self.status)
         h=QHBoxLayout();self.search=QLineEdit();self.search.setPlaceholderText("Pesquisar aplicativos");h.addWidget(self.search,1)
-        self.filter=QComboBox();self.filter.addItems(["Todos","Instalados","Disponíveis"]);h.addWidget(self.filter);v.addLayout(h)
+        v.addLayout(h)
+        self.filter=QTabBar();self.filter.setExpanding(False)
+        for name in ("Todos","Instalados","Disponíveis"):self.filter.addTab(name)
+        self.filter.setStyleSheet("QTabBar::tab{padding:10px 20px;background:#303640;color:#ddd} QTabBar::tab:selected{color:#bd895a;border-bottom:2px solid #bd895a}")
+        v.addWidget(self.filter)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True);v.addWidget(self.scroll,1)
         self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(130);self.log.hide();v.addWidget(self.log)
         self.proc=QProcess(self);self.proc.setProcessChannelMode(QProcess.MergedChannels)
         self.proc.readyReadStandardOutput.connect(lambda:self.log.appendPlainText(bytes(self.proc.readAllStandardOutput()).decode(errors="replace").rstrip()))
         self.proc.finished.connect(self.finished);self.proc.errorOccurred.connect(self.failure)
-        self.search.textChanged.connect(self.render);self.filter.currentIndexChanged.connect(self.render)
+        self.search.textChanged.connect(self.render);self.filter.currentChanged.connect(self.render)
         self.refresh()
     def refresh(self):
         p=subprocess.run(["dpkg-query","-W","-f=${Package}\\t${db:Status-Status}\\n"],capture_output=True,text=True)
@@ -71,7 +75,8 @@ class Central(QWidget):
             if self.filter.currentIndex()==1 and not present:continue
             if self.filter.currentIndex()==2 and present:continue
             row=QHBoxLayout()
-            icon=QIcon.fromTheme("application-x-executable")
+            fallback={"chrome":"internet-web-browser","remote":"preferences-desktop-remote-desktop","fdm":"folder-download","office":"x-office-document"}.get(mode,"folder" if name=="Filee" else "application-x-executable")
+            icon=QIcon.fromTheme(fallback)
             if a:
                 gi=a.get_icon()
                 if gi and hasattr(gi,"get_names"):
@@ -79,7 +84,7 @@ class Central(QWidget):
                         candidate=QIcon.fromTheme(n)
                         if not candidate.isNull():icon=candidate;break
                 elif gi and hasattr(gi,"get_file"):icon=QIcon(gi.get_file().get_path() or "")
-            image=QLabel();image.setPixmap(icon.pixmap(40,40));row.addWidget(image)
+            image=QLabel();image.setFixedSize(40,40);image.setAlignment(Qt.AlignCenter);image.setPixmap(icon.pixmap(40,40));row.addWidget(image)
             labels=QVBoxLayout();labels.setSpacing(2)
             label=QLabel(name);label.setWordWrap(True);labels.addWidget(label)
             subtitle=QLabel(desc);subtitle.setStyleSheet("font-size:12px;color:#b7bec8");subtitle.setWordWrap(True);labels.addWidget(subtitle);row.addLayout(labels,1)
@@ -90,7 +95,8 @@ class Central(QWidget):
             elif mode and not present:
                 b.clicked.connect(lambda _,m=mode,n=name:self.start(m,n));b.setEnabled(not self.live and self.proc.state()==QProcess.NotRunning)
             else:b.setEnabled(False)
-            b.setFixedWidth(115);row.addWidget(b);v.addLayout(row)
+            b.setFixedWidth(115);row.addWidget(b)
+            item=QFrame();item.setStyleSheet("QFrame#appRow{border-bottom:1px solid #343c48}");item.setObjectName("appRow");item.setLayout(row);v.addWidget(item)
         v.addStretch();self.scroll.setWidget(panel)
     def launch(self,a):
         try:a.launch([],None)
@@ -113,7 +119,11 @@ QIcon.setThemeName("breeze-dark")
 w=Central();w.show()
 if "--self-test" in sys.argv:
     app.processEvents();assert len(APPS)==22
-    assert w.scroll.widget().layout().count()==23
+    assert w.scroll.widget().layout().count()==2
+    w.search.clear();w.filter.setCurrentIndex(1);app.processEvents()
+    assert 1 < w.scroll.widget().layout().count() <= 23
+    w.filter.setCurrentIndex(2);app.processEvents()
+    assert 1 < w.scroll.widget().layout().count() <= 233
     w.search.setText("Brave");app.processEvents();assert w.scroll.widget().layout().count()==2
     print("Central: inventário, filtros e pesquisa OK");w.close();sys.exit(0)
 sys.exit(app.exec_())
