@@ -118,12 +118,23 @@ app=QApplication(sys.argv)
 QIcon.setThemeName("breeze-dark")
 w=Central();w.show()
 if "--self-test" in sys.argv:
-    app.processEvents();assert len(APPS)==22
-    assert w.scroll.widget().layout().count()==2
-    w.search.clear();w.filter.setCurrentIndex(1);app.processEvents()
-    assert 1 < w.scroll.widget().layout().count() <= 23
-    w.filter.setCurrentIndex(2);app.processEvents()
-    assert 1 < w.scroll.widget().layout().count() <= 233
-    w.search.setText("Brave");app.processEvents();assert w.scroll.widget().layout().count()==2
-    print("Central: inventário, filtros e pesquisa OK");w.close();sys.exit(0)
+    def rows():
+        app.processEvents()
+        return w.scroll.widget().layout().count()-1
+    assert len(APPS)==22
+    assert rows()==22, "Inventário completo"
+    w.search.setText("Brave")
+    assert rows()==1, "Pesquisa Brave"
+    w.search.setText("ZZZ_sem_resultado_123")
+    assert rows()==0, "Pesquisa sem resultados"
+    w.search.clear()
+    w.filter.setCurrentIndex(1)
+    installed=rows()
+    w.filter.setCurrentIndex(2)
+    available=rows()
+    assert installed>0 and available>0 and installed+available==22, "Filtros complementares"
+    w.filter.setCurrentIndex(0)
+    assert rows()==22, "Retorno ao inventário completo"
+    print("Central: inventário, filtros e pesquisa OK")
+    w.close();sys.exit(0)
 sys.exit(app.exec_())
