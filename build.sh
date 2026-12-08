@@ -52,6 +52,25 @@ sudo chroot "$r" dpkg-query -W kubuntu-installer-prompt >> dist/recepcao-auditor
 sudo find "$r/usr/share/plymouth/themes" -maxdepth 2 -name "*.plymouth" -printf "%P\n" > dist/plymouth-auditoria.txt
 ls -lh "$work/media/casper/" >> dist/plymouth-auditoria.txt
 sudo bash recursos/portugues-br.sh "$r"
+# Read-only audit: record actual Calamares configuration and original package manifests.
+{
+  echo '=== Configuração do Calamares ==='
+  sudo find "$r/etc/calamares" -maxdepth 3 -type f -name '*.conf' -print
+  sudo grep -RniE 'autoremove|manifest|openoffice|remove|purge|unpackfs|packages|sources' "$r/etc/calamares" --include='*.conf' || true
+  echo '=== Manifestos originais ==='
+  find "$work/media/casper" -maxdepth 1 -name '*manifest*' -print
+  for m in "$work/media/casper/"*manifest*; do
+    [[ -f "$m" ]] || continue
+    echo "=== $(basename "$m") ==="
+    grep -Ei '^(curl|libcurl|openoffice|libreoffice|calamares)' "$m" || true
+  done
+  echo '=== Pacotes explícitos Lunix ==='
+  sudo cat "$r/usr/share/lunix/pacotes-preservar.txt"
+  echo '=== Pacotes efetivamente instalados ==='
+  sudo chroot "$r" dpkg-query -W curl ca-certificates openoffice
+} > dist/retencao-pacotes.txt
+sudo test -x "$r/usr/bin/curl"
+sudo test -x "$r/opt/openoffice4/program/soffice"
 sudo test -s "$r/etc/apparmor.d/brave"
 sudo test -x "$r/opt/ExifCleaner/exifcleaner"
 sudo install -Dm644 recursos/lunix-exifcleaner.apparmor "$r/etc/apparmor.d/lunix-exifcleaner"
@@ -104,7 +123,7 @@ PY
 args+=(-map "$work/md5sum.txt" /md5sum.txt)
 fi
 sudo rm -rf "$r"
-out="$work/Lunix_OS_1.0_Luna_Alpha8.1_amd64.iso"
+out="$work/Lunix_OS_1.0_Luna_Alpha8.2_amd64.iso"
 xorriso -indev "$work/base.iso" -outdev "$out" "${args[@]}" -boot_image any replay -commit -end
 xorriso -indev "$out" -report_el_torito plain > dist/boot-report.txt 2>&1
 grep -q 'El Torito boot img' dist/boot-report.txt
