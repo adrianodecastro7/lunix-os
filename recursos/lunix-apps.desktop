@@ -5,4 +5,5 @@ Comment=Instalar aplicativos selecionados após a instalação do sistema
 Exec=/usr/local/bin/lunix-central
 Icon=system-software-install
 Terminal=false
+StartupWMClass=lunix-apps
 Categories=System;
