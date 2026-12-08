@@ -83,6 +83,20 @@ cp "$r/usr/share/applications/lunix-openoffice.desktop" "$r/usr/share/lunix/offi
 office_pkgs=()
 for deb in "${office_debs[@]}"; do office_pkgs+=("$(dpkg-deb -f "$deb" Package)"); done
 chroot "$r" apt-mark manual curl ca-certificates "${office_pkgs[@]}"
+# Package the custom desktop entry so installer cleanup cannot treat it as an unmanaged launcher.
+integration=$(mktemp -d)
+install -d "$integration/DEBIAN" "$integration/usr/share/applications"
+cp "$r/usr/share/applications/lunix-openoffice.desktop" "$integration/usr/share/applications/"
+if [[ -f "$r/usr/share/pixmaps/lunix-openoffice.png" ]]; then
+  install -Dm644 "$r/usr/share/pixmaps/lunix-openoffice.png" "$integration/usr/share/pixmaps/lunix-openoffice.png"
+fi
+depends=$(IFS=,; echo "curl, ca-certificates,${office_pkgs[*]}")
+printf 'Package: lunix-office-integration\nVersion: 1.0\nArchitecture: all\nMaintainer: Lunix OS\nDepends: %s\nDescription: Integração do Apache OpenOffice ao Lunix OS\n' "$depends" > "$integration/DEBIAN/control"
+dpkg-deb --build --root-owner-group "$integration" "$r/usr/share/lunix/office-debs/lunix-office-integration.deb"
+rm -rf "$integration"
+chroot "$r" apt-get -o Dpkg::Use-Pty=0 install -y /usr/share/lunix/office-debs/lunix-office-integration.deb
+chroot "$r" apt-mark manual lunix-office-integration
+(cd "$r/usr/share/lunix/office-debs"; sha256sum ./*.deb > SHA256SUMS)
 chroot "$r" /usr/bin/curl --version
 rm -rf "$r/tmp/lunix-office"
 chroot "$r" apt-get clean
