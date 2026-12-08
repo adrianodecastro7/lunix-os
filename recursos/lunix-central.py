@@ -12,7 +12,7 @@ APPS=[
 ("Google Chrome","Navegador complementar","google-chrome-stable","google-chrome","chrome",""),
 ("Chrome Remote Desktop","Acesso remoto","chrome-remote-desktop","","remote","https://remotedesktop.google.com/"),
 ("Free Download Manager","Gerenciador de downloads","freedownloadmanager","freedownloadmanager","fdm",""),
-("Apache OpenOffice","Suíte de escritório","openoffice","lunix-openoffice","",""),
+("Apache OpenOffice","Suíte de escritório","openoffice","lunix-openoffice","office",""),
 ("ArtCraft Launcher","Suíte de criação","artcraft-launcher","artcraft","",""),
 ("Okular","Leitor de PDF","okular","org.kde.okular","",""),
 ("Gwenview","Visualizador de imagens","gwenview","org.kde.gwenview","",""),
@@ -38,10 +38,11 @@ class Central(QWidget):
         super().__init__()
         self.setWindowTitle("Central de Aplicativos Lunix")
         self.setWindowIcon(QIcon.fromTheme("system-software-install"))
+        QApplication.instance().setDesktopFileName("lunix-apps")
         self.resize(850,650);self.live=is_live()
         self.setStyleSheet("QWidget{background:#191d24;color:#eee;font-size:14px} QLineEdit,QComboBox{background:#303640;padding:9px;border:1px solid #545b65;border-radius:6px} QPushButton{background:#bd895a;color:#191d24;padding:8px 16px;border-radius:6px} QPushButton:disabled{background:#303640;color:#999} QPlainTextEdit{background:#11151b}")
         v=QVBoxLayout(self);v.setContentsMargins(24,20,24,20)
-        title=QLabel("Central de Aplicativos");title.setStyleSheet("font-size:26px;font-weight:bold");v.addWidget(title)
+        title=QLabel("Central de Aplicativos");title.setStyleSheet("font-size:26px;font-weight:bold");title.setAlignment(Qt.AlignCenter);v.addWidget(title)
         self.status=QLabel("Sessão Live — instalações disponíveis após instalar o Lunix." if self.live else "Gerencie os aplicativos do seu Lunix OS.");self.status.setWordWrap(True);v.addWidget(self.status)
         h=QHBoxLayout();self.search=QLineEdit();self.search.setPlaceholderText("Pesquisar aplicativos");h.addWidget(self.search,1)
         self.filter=QComboBox();self.filter.addItems(["Todos","Instalados","Disponíveis"]);h.addWidget(self.filter);v.addLayout(h)
@@ -65,6 +66,7 @@ class Central(QWidget):
         q=self.search.text().casefold()
         for name,desc,pkg,hint,mode,url in APPS:
             a=self.entry(hint);present=pkg in self.packages or a is not None
+            if mode=="office":present=Path("/opt/openoffice4/program/soffice").is_file() and a is not None
             if q not in (name+" "+desc).casefold():continue
             if self.filter.currentIndex()==1 and not present:continue
             if self.filter.currentIndex()==2 and present:continue
@@ -78,7 +80,9 @@ class Central(QWidget):
                         if not candidate.isNull():icon=candidate;break
                 elif gi and hasattr(gi,"get_file"):icon=QIcon(gi.get_file().get_path() or "")
             image=QLabel();image.setPixmap(icon.pixmap(40,40));row.addWidget(image)
-            label=QLabel(name+"\n"+desc);label.setWordWrap(True);row.addWidget(label,1)
+            labels=QVBoxLayout();labels.setSpacing(2)
+            label=QLabel(name);label.setWordWrap(True);labels.addWidget(label)
+            subtitle=QLabel(desc);subtitle.setStyleSheet("font-size:12px;color:#b7bec8");subtitle.setWordWrap(True);labels.addWidget(subtitle);row.addLayout(labels,1)
             state=QLabel("Instalado" if present else "Disponível");state.setStyleSheet("color:#91c9a0" if present else "color:#bd895a");row.addWidget(state)
             b=QPushButton("Abrir" if present and a else "Configurar" if present and url else "Instalar" if mode and not present else "Página oficial" if url else "Incluído na ISO" if not present else "Instalado")
             if present and a:b.clicked.connect(lambda _,app=a:self.launch(app))
@@ -86,14 +90,14 @@ class Central(QWidget):
             elif mode and not present:
                 b.clicked.connect(lambda _,m=mode,n=name:self.start(m,n));b.setEnabled(not self.live and self.proc.state()==QProcess.NotRunning)
             else:b.setEnabled(False)
-            row.addWidget(b);v.addLayout(row)
+            b.setFixedWidth(115);row.addWidget(b);v.addLayout(row)
         v.addStretch();self.scroll.setWidget(panel)
     def launch(self,a):
         try:a.launch([],None)
         except Exception as e:QMessageBox.warning(self,"Não foi possível abrir",str(e))
     def start(self,mode,name):
         if self.live or self.proc.state()!=QProcess.NotRunning:return
-        if QMessageBox.question(self,"Confirmar instalação","Baixar e instalar "+name+" da fonte oficial?")!=QMessageBox.Yes:return
+        if QMessageBox.question(self,"Confirmar instalação","Instalar ou recuperar "+name+"?")!=QMessageBox.Yes:return
         self.log.clear();self.log.show();self.status.setText("Instalação em andamento…")
         self.proc.start("/usr/bin/pkexec",["/usr/local/libexec/lunix-instalar",mode]);self.render()
     def finished(self,code,state):
