@@ -17,6 +17,7 @@ case "${1:-}" in
   shopt -s nullglob
   debs=(/usr/share/lunix/office-debs/*.deb)
   (( ${#debs[@]} > 0 )) || { echo 'Pacotes de recuperação do OpenOffice ausentes.'; exit 1; }
+  (cd /usr/share/lunix/office-debs; sha256sum -c SHA256SUMS)
   apt-get -o Dpkg::Use-Pty=0 install -y "${debs[@]}"
   test -x /opt/openoffice4/program/soffice
   install -Dm644 /usr/share/lunix/office.desktop /usr/share/applications/lunix-openoffice.desktop;;
