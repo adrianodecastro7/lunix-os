@@ -6,6 +6,20 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 if grep -Eq '(^|[[:space:]])(boot=casper|BOOT_IMAGE=/casper/[^[:space:]]+)([[:space:]]|$)' /proc/cmdline; then echo 'Instalação disponível somente no sistema instalado.'; exit 1; fi
 export DEBIAN_FRONTEND=noninteractive
 case "${1:-}" in
+ chrome|remote|fdm|brave)
+  if ! command -v curl >/dev/null; then
+    apt-get update
+    apt-get install -y curl ca-certificates
+  fi;;
+esac
+case "${1:-}" in
+ office)
+  shopt -s nullglob
+  debs=(/usr/share/lunix/office-debs/*.deb)
+  (( ${#debs[@]} > 0 )) || { echo 'Pacotes de recuperação do OpenOffice ausentes.'; exit 1; }
+  apt-get -o Dpkg::Use-Pty=0 install -y "${debs[@]}"
+  test -x /opt/openoffice4/program/soffice
+  install -Dm644 /usr/share/lunix/office.desktop /usr/share/applications/lunix-openoffice.desktop;;
  essenciais) apt-get update; apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends vlc elisa okular gwenview dolphin ark kate kcalc kde-spectacle timeshift plasma-discover konsole plasma-systemmonitor flatpak;;
  brave)
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -17,6 +31,8 @@ case "${1:-}" in
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   chmod 755 "$tmp"
   curl -fLSs https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$tmp/chrome.deb"
+  [[ $(dpkg-deb -f "$tmp/chrome.deb" Package) == google-chrome-stable ]]
+  [[ $(dpkg-deb -f "$tmp/chrome.deb" Architecture) == amd64 ]]
   apt-get update; apt-get install -y "$tmp/chrome.deb";;
  fdm)
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
